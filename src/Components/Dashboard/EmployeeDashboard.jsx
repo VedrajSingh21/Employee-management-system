@@ -5,12 +5,18 @@ import Tasklist from '../Tasklist/Tasklist';
 
 const EmployeeDashboard = () => {
   return (
-    <div className="p-6 md:p-10 bg-[#050505] min-h-screen text-slate-300 font-sans relative overflow-x-hidden">
-      <div className="max-w-7xl mx-auto relative z-10 animate-fade-in-up">
-        <Header />
+    <div className="min-h-screen bg-[#09090b] text-zinc-200 flex flex-col">
+      <Header />
+      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8">
+        <div className="mb-6">
+          <h1 className="text-xl font-semibold text-zinc-100">My Tasks</h1>
+          <p className="text-sm text-zinc-400 mt-1">
+            Review assigned tasks and update your progress.
+          </p>
+        </div>
         <TasklistNumber />
         <Tasklist />
-      </div>
+      </main>
     </div>
   );
 };

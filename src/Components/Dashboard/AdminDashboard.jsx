@@ -25,14 +25,14 @@ const AdminDashboard = () => {
   }, [refreshPendingCount]);
 
   const navItems = [
-    { id: 'createTask', label: 'Create Task', icon: <PlusSquare size={18} /> },
-    { id: 'addEmployee', label: 'Add Employee', icon: <UserPlus size={18} /> },
-    { id: 'currentEmployees', label: 'Employees', icon: <Users size={18} /> },
-    { id: 'allTasks', label: 'All Tasks', icon: <LayoutList size={18} /> },
+    { id: 'createTask', label: 'Create Task', icon: <PlusSquare size={16} /> },
+    { id: 'addEmployee', label: 'Add Employee', icon: <UserPlus size={16} /> },
+    { id: 'currentEmployees', label: 'Employees', icon: <Users size={16} /> },
+    { id: 'allTasks', label: 'All Tasks', icon: <LayoutList size={16} /> },
     {
       id: 'resetRequests',
       label: 'Reset Requests',
-      icon: <KeyRound size={18} />,
+      icon: <KeyRound size={16} />,
       badge: pendingRequestsCount > 0 ? pendingRequestsCount : null,
     },
   ];
@@ -43,24 +43,24 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#050505] text-slate-300 font-sans overflow-hidden relative">
+    <div className="flex h-screen w-full bg-[#09090b] text-zinc-200 overflow-hidden">
       <Sidebar navItems={navItems} activeTab={activeTab} onSelectTab={handleSelectTab} />
 
-      <main className="flex-1 flex flex-col h-full overflow-hidden z-10">
-        <div className="px-8 lg:px-12 pt-8 pb-2 shrink-0">
-          <Header />
-        </div>
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <Header />
 
-        <div className="flex-1 overflow-y-auto px-8 lg:px-12 pb-12">
-          <div className="max-w-6xl mx-auto animate-fade-in-up">
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8">
+          <div className="max-w-5xl mx-auto">
             {activeTab === 'createTask' && <CreateTask />}
             {activeTab === 'addEmployee' && <CreateEmployee />}
             {activeTab === 'currentEmployees' && <CurrentEmployees />}
             {activeTab === 'allTasks' && <AllTask />}
-            {activeTab === 'resetRequests' && <ResetRequests onRequestsChange={refreshPendingCount} />}
+            {activeTab === 'resetRequests' && (
+              <ResetRequests onRequestsChange={refreshPendingCount} />
+            )}
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 };

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useTask } from '../../Context/TaskContext';
-import { CheckCircle2, XCircle } from 'lucide-react';
 import TaskCard from './TaskCard';
 
 const AcceptTask = ({ task }) => {
@@ -17,40 +16,20 @@ const AcceptTask = ({ task }) => {
     <TaskCard
       task={task}
       actions={
-        <div className="flex justify-between gap-3">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             onClick={() => handleAction('completed')}
             disabled={submittingAction !== null}
-            className={`w-1/2 font-semibold py-2.5 px-2 text-xs uppercase tracking-wider rounded-lg transition-all flex justify-center items-center gap-1.5 cursor-pointer ${
-              submittingAction === 'completed'
-                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
-                : 'bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white text-emerald-400'
-            }`}
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-3 text-xs rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
           >
-            {submittingAction === 'completed' ? (
-              <span className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                <CheckCircle2 size={14} /> Complete
-              </>
-            )}
+            {submittingAction === 'completed' ? 'Saving...' : 'Mark Complete'}
           </button>
           <button
             onClick={() => handleAction('failed')}
             disabled={submittingAction !== null}
-            className={`w-1/2 font-semibold py-2.5 px-2 text-xs uppercase tracking-wider rounded-lg transition-all flex justify-center items-center gap-1.5 cursor-pointer ${
-              submittingAction === 'failed'
-                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
-                : 'bg-rose-500/10 border border-rose-500/30 hover:bg-rose-600 hover:text-white text-rose-400'
-            }`}
+            className="bg-transparent hover:bg-rose-950/50 text-zinc-300 hover:text-rose-300 border border-zinc-800 hover:border-rose-900/60 font-medium py-2 px-3 text-xs rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
           >
-            {submittingAction === 'failed' ? (
-              <span className="w-4 h-4 border-2 border-rose-500 border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                <XCircle size={14} /> Failed
-              </>
-            )}
+            {submittingAction === 'failed' ? 'Saving...' : 'Mark Failed'}
           </button>
         </div>
       }

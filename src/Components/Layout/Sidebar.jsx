@@ -2,35 +2,32 @@ import React from 'react';
 
 const Sidebar = ({ navItems, activeTab, onSelectTab }) => {
   return (
-    <aside className="w-64 glass border-r border-zinc-800/50 flex flex-col h-full shrink-0 z-10">
-      <div className="p-7 border-b border-zinc-800/50">
-        <h1 className="text-xl font-bold text-white tracking-wide flex items-center gap-1.5">
-          EMS <span className="text-blue-500">Portal</span>
-        </h1>
-        <p className="text-xs text-zinc-500 mt-1">Admin Dashboard</p>
+    <aside className="w-56 bg-[#0c0c0e] border-r border-zinc-800 flex flex-col h-full shrink-0">
+      <div className="h-14 px-5 border-b border-zinc-800 flex items-center">
+        <span className="text-sm font-semibold text-zinc-100 tracking-tight">
+          EMS Workspace
+        </span>
       </div>
 
-      <nav className="flex-1 py-6 flex flex-col gap-2 px-4">
+      <nav className="flex-1 py-4 px-3 flex flex-col gap-1">
         {navItems.map((item) => {
           const isActive = activeTab === item.id;
           return (
             <button
               key={item.id}
               onClick={() => onSelectTab(item.id)}
-              className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-left group cursor-pointer ${
+              className={`flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors text-left cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-blue-600/15 to-transparent text-blue-400 border border-blue-500/20 shadow-[inset_3px_0_0_0_rgba(59,130,246,1)]'
-                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 border border-transparent'
+                  ? 'bg-zinc-800 text-zinc-100'
+                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
               }`}
             >
-              <div className="flex items-center gap-3">
-                <span className={isActive ? 'text-blue-400' : 'group-hover:text-blue-400 transition-colors'}>
-                  {item.icon}
-                </span>
+              <span className="flex items-center gap-2.5">
+                {item.icon}
                 {item.label}
-              </div>
+              </span>
               {item.badge ? (
-                <span className="bg-amber-500 text-black font-bold text-[11px] px-2 py-0.5 rounded-full">
+                <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold text-[11px] px-1.5 py-0.2 rounded">
                   {item.badge}
                 </span>
               ) : null}
@@ -38,13 +35,6 @@ const Sidebar = ({ navItems, activeTab, onSelectTab }) => {
           );
         })}
       </nav>
-
-      <div className="p-5 border-t border-zinc-800/50">
-        <div className="bg-[#0a0a0a] rounded-lg p-3 flex items-center justify-center gap-2 border border-zinc-800/80">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <p className="text-xs text-zinc-400 font-medium">Workspace Active</p>
-        </div>
-      </div>
     </aside>
   );
 };

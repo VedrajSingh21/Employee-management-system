@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../utils/supabaseClient';
 import { storage } from '../../utils/storage';
 import { useAuth } from '../../Context/AuthContext';
-import { Users, UserMinus, Mail, Calendar } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 const CurrentEmployees = () => {
   const [employees, setEmployees] = useState([]);
@@ -52,79 +52,68 @@ const CurrentEmployees = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
+      <div className="bg-[#111113] border border-zinc-800 rounded-xl p-8 text-center text-sm text-zinc-400">
+        Loading employees...
       </div>
     );
   }
 
   return (
-    <div className="mt-4 glass p-8 rounded-2xl shadow-xl relative overflow-hidden">
-      <div className="mb-8 flex items-center gap-4">
-        <div className="p-3 rounded-xl bg-blue-500/10 text-blue-400">
-          <Users size={22} />
-        </div>
+    <div className="bg-[#111113] border border-zinc-800 rounded-xl p-6">
+      <div className="mb-5 pb-4 border-b border-zinc-800 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Employees</h2>
+          <h2 className="text-lg font-semibold text-zinc-100">Employees</h2>
           <p className="text-sm text-zinc-400 mt-0.5">
-            Active team members ({employees.length})
+            {employees.length} {employees.length === 1 ? 'member' : 'members'} in workspace
           </p>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="mb-6 px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
+        <div className="mb-4 px-3.5 py-2.5 rounded-lg bg-rose-950/50 border border-rose-900/70 text-rose-300 text-sm">
           {errorMsg}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {employees.length === 0 ? (
-          <div className="col-span-full flex flex-col items-center justify-center py-12 text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
-            <Users size={40} className="mb-3 opacity-30" />
-            <p className="text-sm">No employees added yet.</p>
-          </div>
-        ) : (
-          employees.map((emp) => (
+      {employees.length === 0 ? (
+        <div className="py-12 text-center text-sm text-zinc-500 border border-dashed border-zinc-800 rounded-lg">
+          No employees added yet.
+        </div>
+      ) : (
+        <div className="divide-y divide-zinc-800/80 border border-zinc-800 rounded-lg overflow-hidden">
+          {employees.map((emp) => (
             <div
               key={emp.id}
-              className="bg-[#0a0a0a]/80 border border-zinc-800/70 p-6 rounded-xl flex flex-col justify-between hover:border-blue-500/30 transition-all duration-200 group"
+              className="flex items-center justify-between gap-4 px-4 py-3.5 bg-[#09090b]/60 hover:bg-zinc-900/60 transition-colors"
             >
-              <div>
-                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center mb-4">
-                  <span className="text-white font-bold text-base">
-                    {emp.full_name?.[0]?.toUpperCase() || emp.email?.[0]?.toUpperCase() || 'E'}
-                  </span>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-semibold text-zinc-200 shrink-0">
+                  {emp.full_name?.[0]?.toUpperCase() || emp.email?.[0]?.toUpperCase() || 'E'}
                 </div>
-                <h3 className="text-lg font-semibold text-white mb-1 tracking-tight">
-                  {emp.full_name || 'Employee'}
-                </h3>
-                <p className="flex items-center gap-2 text-sm text-zinc-400 mb-4 break-all">
-                  <Mail size={14} className="text-zinc-500 shrink-0" />
-                  {emp.email}
-                </p>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-zinc-100 truncate">
+                    {emp.full_name || 'Employee'}
+                  </p>
+                  <p className="text-xs text-zinc-400 truncate">{emp.email}</p>
+                </div>
               </div>
 
-              <div className="flex justify-between items-center text-xs mt-2 pt-4 border-t border-zinc-800/60">
-                <span className="flex items-center gap-1.5 text-zinc-500">
-                  <Calendar size={14} className="text-zinc-400" />
-                  Joined{' '}
-                  <span className="text-zinc-300 font-medium">
-                    {emp.created_at ? new Date(emp.created_at).toLocaleDateString() : 'N/A'}
-                  </span>
+              <div className="flex items-center gap-4 shrink-0">
+                <span className="hidden sm:inline text-xs text-zinc-500">
+                  Joined {emp.created_at ? new Date(emp.created_at).toLocaleDateString() : 'N/A'}
                 </span>
                 <button
                   onClick={() => handleRemove(emp.id, emp.full_name)}
-                  className="flex items-center gap-1 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 px-2.5 py-1 rounded-md transition-all font-medium cursor-pointer"
+                  className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-rose-400 px-2.5 py-1.5 rounded-md hover:bg-rose-950/40 transition-colors cursor-pointer"
                 >
-                  <UserMinus size={13} />
+                  <Trash2 size={13} />
                   Remove
                 </button>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

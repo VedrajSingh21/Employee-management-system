@@ -1,35 +1,33 @@
 import React from 'react';
-import { Calendar, AlertCircle } from 'lucide-react';
+
+const PRIORITY_BADGE = {
+  high: 'bg-rose-950/60 text-rose-300 border-rose-900/70',
+  medium: 'bg-amber-950/60 text-amber-300 border-amber-900/70',
+  low: 'bg-zinc-800 text-zinc-300 border-zinc-700',
+};
 
 const TaskCard = ({ task, actions }) => {
-  const isHighPriority = task.priority_level === 'high';
-  const borderClass = isHighPriority ? 'border-l-rose-500/80' : 'border-l-blue-500/80';
+  const priorityStyle = PRIORITY_BADGE[task.priority_level] || PRIORITY_BADGE.low;
 
   return (
-    <div
-      className={`shrink-0 h-full w-[320px] bg-[#0a0a0a]/90 p-6 rounded-xl border border-zinc-800/70 border-l-4 ${borderClass} shadow-lg flex flex-col justify-between transition-all duration-200 hover:-translate-y-1`}
-    >
+    <div className="bg-[#111113] border border-zinc-800 rounded-xl p-5 flex flex-col justify-between gap-5">
       <div>
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex items-center justify-between gap-2 mb-3">
           <span
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider bg-black border border-zinc-800 ${
-              isHighPriority ? 'text-rose-400' : 'text-blue-400'
-            }`}
+            className={`px-2 py-0.5 rounded text-[11px] font-medium capitalize border ${priorityStyle}`}
           >
-            <AlertCircle size={12} />
-            {task.priority_level}
+            {task.priority_level} priority
           </span>
-          <span className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
-            <Calendar size={12} className="text-zinc-500" />
-            {task.deadline || 'No deadline'}
+          <span className="text-xs text-zinc-500">
+            {task.deadline ? `Due ${task.deadline}` : 'No due date'}
           </span>
         </div>
 
-        <h2 className="text-lg font-semibold text-white mb-2.5 tracking-tight">{task.title}</h2>
-        <p className="text-sm text-zinc-400 line-clamp-4 leading-relaxed">{task.description}</p>
+        <h3 className="text-base font-semibold text-zinc-100 mb-2">{task.title}</h3>
+        <p className="text-sm text-zinc-400 leading-relaxed line-clamp-4">{task.description}</p>
       </div>
 
-      <div className="mt-6">{actions}</div>
+      <div>{actions}</div>
     </div>
   );
 };

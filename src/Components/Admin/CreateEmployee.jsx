@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../Context/AuthContext';
-import { UserPlus, Mail, Lock, UserCircle } from 'lucide-react';
 
 const CreateEmployee = () => {
   const [fullName, setFullName] = useState('');
@@ -16,109 +15,83 @@ const CreateEmployee = () => {
     setStatus({ type: '', text: '' });
 
     const { error } = await registerEmployee(email, password, fullName);
-
     if (error) {
       setStatus({ type: 'error', text: error.message });
     } else {
-      setStatus({ type: 'success', text: 'Employee account created successfully.' });
+      setStatus({ type: 'success', text: 'Employee account created.' });
       setFullName('');
       setEmail('');
       setPassword('');
     }
-
     setLoading(false);
   };
 
   return (
-    <div className="glass p-8 rounded-2xl mt-4 shadow-xl relative overflow-hidden">
-      <div className="mb-8 flex items-center gap-4">
-        <div className="p-3 rounded-xl bg-blue-500/10 text-blue-400">
-          <UserPlus size={22} />
-        </div>
-        <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Add Employee</h2>
-          <p className="text-sm text-zinc-400 mt-0.5">
-            Create a new employee account for the workspace
-          </p>
-        </div>
+    <div className="bg-[#111113] border border-zinc-800 rounded-xl p-6">
+      <div className="mb-6 pb-4 border-b border-zinc-800">
+        <h2 className="text-lg font-semibold text-zinc-100">Add Employee</h2>
+        <p className="text-sm text-zinc-400 mt-0.5">
+          Create a new employee account for your team.
+        </p>
       </div>
 
       {status.text && (
         <div
-          className={`px-5 py-3.5 mb-6 text-sm rounded-xl border animate-fade-in-up ${
+          className={`mb-5 px-3.5 py-2.5 text-sm rounded-lg border ${
             status.type === 'error'
-              ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-              : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+              ? 'bg-rose-950/50 text-rose-300 border-rose-900/70'
+              : 'bg-emerald-950/50 text-emerald-300 border-emerald-900/70'
           }`}
         >
           {status.text}
         </div>
       )}
 
-      <form onSubmit={submitHandler} className="max-w-2xl space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              Full Name
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
-                <UserCircle size={18} />
-              </div>
-              <input
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-zinc-600"
-                type="text"
-                placeholder="John Doe"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              Email Address
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
-                <Mail size={18} />
-              </div>
-              <input
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-zinc-600"
-                type="email"
-                placeholder="employee@company.com"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-            Temporary Password
-          </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
-              <Lock size={18} />
-            </div>
+      <form onSubmit={submitHandler} className="max-w-xl space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Full Name</label>
             <input
               required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-zinc-600"
-              type="password"
-              placeholder="Set initial password"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+              type="text"
+              placeholder="Jane Doe"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Email</label>
+            <input
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+              type="email"
+              placeholder="jane@company.com"
             />
           </div>
         </div>
 
-        <div className="pt-4 border-t border-zinc-800/50">
+        <div>
+          <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+            Temporary Password
+          </label>
+          <input
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+            type="password"
+            placeholder="Set an initial password"
+          />
+        </div>
+
+        <div className="pt-2">
           <button
             disabled={loading}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-7 py-3 rounded-xl font-semibold text-sm transition-all disabled:opacity-50 cursor-pointer"
+            className="bg-zinc-100 hover:bg-white text-zinc-950 px-5 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Creating...' : 'Create Employee'}
           </button>

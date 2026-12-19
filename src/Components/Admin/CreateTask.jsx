@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useTask } from '../../Context/TaskContext';
 import { supabase } from '../../utils/supabaseClient';
 import { storage } from '../../utils/storage';
-import { PlusSquare, CalendarDays, Users, Tag, AlertTriangle, Send } from 'lucide-react';
 
 const CreateTask = () => {
   const [taskTitle, setTaskTitle] = useState('');
@@ -31,8 +30,7 @@ const CreateTask = () => {
           setEmployees(localEmp);
         } else {
           const seen = new Set(localEmp.map((e) => e.id));
-          const merged = [...localEmp, ...(data || []).filter((e) => !seen.has(e.id))];
-          setEmployees(merged);
+          setEmployees([...localEmp, ...(data || []).filter((e) => !seen.has(e.id))]);
         }
       } catch {
         setEmployees(localEmp);
@@ -47,12 +45,12 @@ const CreateTask = () => {
     setStatus({ type: '', text: '' });
 
     if (!assignTo) {
-      setStatus({ type: 'error', text: 'Please select an employee to assign this task to.' });
+      setStatus({ type: 'error', text: 'Please select an employee.' });
       setLoading(false);
       return;
     }
 
-    const newTask = {
+    const { error } = await createTask({
       title: taskTitle.trim(),
       description: taskDescription.trim(),
       deadline: taskDate,
@@ -60,14 +58,12 @@ const CreateTask = () => {
       category: category.trim(),
       priority_level: priorityLevel,
       status: 'new',
-    };
-
-    const { error } = await createTask(newTask);
+    });
 
     if (error) {
       setStatus({ type: 'error', text: error.message });
     } else {
-      setStatus({ type: 'success', text: 'Task created and assigned successfully.' });
+      setStatus({ type: 'success', text: 'Task created and assigned.' });
       setTaskTitle('');
       setCategory('');
       setAssignTo('');
@@ -79,81 +75,62 @@ const CreateTask = () => {
   };
 
   return (
-    <div className="glass p-8 rounded-2xl mt-4 shadow-xl relative overflow-hidden">
-      <div className="mb-8 flex items-center gap-4">
-        <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-400">
-          <PlusSquare size={22} />
-        </div>
-        <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Create Task</h2>
-          <p className="text-sm text-zinc-400 mt-0.5">
-            Assign a new task with deadline and priority
-          </p>
-        </div>
+    <div className="bg-[#111113] border border-zinc-800 rounded-xl p-6">
+      <div className="mb-6 pb-4 border-b border-zinc-800">
+        <h2 className="text-lg font-semibold text-zinc-100">Create Task</h2>
+        <p className="text-sm text-zinc-400 mt-0.5">
+          Assign a new task with a due date and priority.
+        </p>
       </div>
 
       {status.text && (
         <div
-          className={`px-5 py-3.5 mb-6 text-sm rounded-xl border animate-fade-in-up ${
+          className={`mb-5 px-3.5 py-2.5 text-sm rounded-lg border ${
             status.type === 'error'
-              ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-              : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+              ? 'bg-rose-950/50 text-rose-300 border-rose-900/70'
+              : 'bg-emerald-950/50 text-emerald-300 border-emerald-900/70'
           }`}
         >
           {status.text}
         </div>
       )}
 
-      <form onSubmit={submitHandler} className="flex flex-col lg:flex-row items-start justify-between gap-8">
-        <div className="w-full lg:w-1/2 space-y-5">
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              Task Title
-            </label>
+      <form onSubmit={submitHandler} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Task Title</label>
             <input
               required
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
-              className="w-full bg-[#0a0a0a] border border-zinc-800 text-white px-4 py-3 rounded-xl outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:text-zinc-600"
+              className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
               type="text"
-              placeholder="e.g., Prepare Q4 onboarding docs"
+              placeholder="e.g., Update onboarding guide"
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              Due Date
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
-                <CalendarDays size={18} />
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Due Date</label>
               <input
                 required
                 value={taskDate}
                 onChange={(e) => setTaskDate(e.target.value)}
-                className="w-full bg-[#0a0a0a] border border-zinc-800 text-zinc-300 pl-11 pr-4 py-3 rounded-xl outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all [color-scheme:dark]"
+                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 [color-scheme:dark]"
                 type="date"
               />
             </div>
-          </div>
 
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              Assign To
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
-                <Users size={18} />
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Assign To</label>
               <select
                 required
                 value={assignTo}
                 onChange={(e) => setAssignTo(e.target.value)}
-                className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer"
+                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 cursor-pointer"
               >
                 <option value="" disabled>
-                  {employees.length === 0 ? 'No employees available — add one first' : 'Select Employee'}
+                  {employees.length === 0 ? 'Add an employee first' : 'Select employee'}
                 </option>
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
@@ -164,73 +141,54 @@ const CreateTask = () => {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 space-y-2">
-              <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                Category
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
-                  <Tag size={18} />
-                </div>
-                <input
-                  required
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:text-zinc-600"
-                  type="text"
-                  placeholder="e.g., Design, Dev"
-                />
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Category</label>
+              <input
+                required
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+                type="text"
+                placeholder="e.g., Design, Backend"
+              />
             </div>
 
-            <div className="flex-1 space-y-2">
-              <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                Priority
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
-                  <AlertTriangle size={18} />
-                </div>
-                <select
-                  value={priorityLevel}
-                  onChange={(e) => setPriorityLevel(e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Priority</label>
+              <select
+                value={priorityLevel}
+                onChange={(e) => setPriorityLevel(e.target.value)}
+                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 cursor-pointer"
+              >
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
             </div>
           </div>
         </div>
 
-        <div className="w-full lg:w-1/2 flex flex-col">
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              Description
-            </label>
+        <div className="flex flex-col justify-between">
+          <div>
+            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Description</label>
             <textarea
               required
               value={taskDescription}
               onChange={(e) => setTaskDescription(e.target.value)}
-              className="w-full h-56 bg-[#0a0a0a] border border-zinc-800 text-white p-4 rounded-xl outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none placeholder:text-zinc-600"
-              placeholder="Write clear instructions and expectations for this task..."
+              className="w-full h-44 bg-[#09090b] border border-zinc-800 text-zinc-100 p-3 text-sm rounded-lg outline-none focus:border-zinc-500 resize-none placeholder:text-zinc-600"
+              placeholder="Write details and acceptance criteria for this task..."
             />
           </div>
-          <button
-            disabled={loading}
-            className="w-full mt-6 bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-3.5 rounded-xl font-semibold text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {loading ? (
-              'Creating Task...'
-            ) : (
-              <>
-                <Send size={16} /> Create Task
-              </>
-            )}
-          </button>
+
+          <div className="mt-4 flex justify-end">
+            <button
+              disabled={loading}
+              className="bg-zinc-100 hover:bg-white text-zinc-950 px-5 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {loading ? 'Creating...' : 'Create Task'}
+            </button>
+          </div>
         </div>
       </form>
     </div>

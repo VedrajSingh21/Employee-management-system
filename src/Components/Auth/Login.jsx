@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../Context/AuthContext';
 import { storage, generateId } from '../../utils/storage';
-import { Mail, Lock, Shield, UserSquare2, ShieldCheck } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -37,7 +36,6 @@ const Login = () => {
     }
 
     const { error: loginError } = await login(email, password, activeRole);
-
     if (loginError) {
       setError(loginError.message);
     }
@@ -60,7 +58,7 @@ const Login = () => {
     });
     storage.setResetRequests(requests);
 
-    setMessage('Password reset request submitted. Waiting for admin approval.');
+    setMessage('Password reset request submitted. An admin will review it.');
     setResetEmail('');
     setProposedPassword('');
     setIsResetMode(false);
@@ -68,12 +66,16 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen w-screen items-center justify-center bg-[#050505] font-sans relative overflow-hidden px-4">
-      <div className="w-full max-w-md glass p-8 sm:p-10 rounded-3xl shadow-2xl animate-fade-in-up z-10">
+    <div className="min-h-screen bg-[#09090b] flex items-center justify-center px-4">
+      <div className="w-full max-w-sm bg-[#111113] border border-zinc-800 rounded-xl p-6 sm:p-7">
         {!isResetMode ? (
           <>
-            {/* Role Toggle Switch */}
-            <div className="flex bg-[#0a0a0a] rounded-xl p-1 mb-8 border border-zinc-800/60">
+            <div className="mb-6">
+              <h1 className="text-lg font-semibold text-zinc-100">Employee Management System</h1>
+              <p className="text-sm text-zinc-400 mt-1">Sign in to your account</p>
+            </div>
+
+            <div className="grid grid-cols-2 bg-[#09090b] border border-zinc-800 rounded-lg p-1 mb-6">
               <button
                 type="button"
                 onClick={() => {
@@ -81,13 +83,12 @@ const Login = () => {
                   setError('');
                   setMessage('');
                 }}
-                className={`flex flex-1 items-center justify-center gap-2 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+                className={`py-1.5 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                   activeRole === 'employee'
-                    ? 'bg-[#121214] text-blue-400 border border-zinc-700/50'
-                    : 'text-zinc-500 hover:text-zinc-300'
+                    ? 'bg-zinc-800 text-zinc-100'
+                    : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                <UserSquare2 size={16} />
                 Employee
               </button>
               <button
@@ -97,93 +98,62 @@ const Login = () => {
                   setError('');
                   setMessage('');
                 }}
-                className={`flex flex-1 items-center justify-center gap-2 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+                className={`py-1.5 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                   activeRole === 'admin'
-                    ? 'bg-[#121214] text-indigo-400 border border-zinc-700/50'
-                    : 'text-zinc-500 hover:text-zinc-300'
+                    ? 'bg-zinc-800 text-zinc-100'
+                    : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                <ShieldCheck size={16} />
                 Admin
               </button>
             </div>
 
-            <form onSubmit={submitHandler}>
-              <div className="mb-8 text-center">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 mb-4 shadow-[0_0_20px_rgba(59,130,246,0.25)]">
-                  <Shield className="text-white" size={22} />
-                </div>
-                <h2 className="text-2xl font-bold text-white tracking-tight">
-                  Employee Management System
-                </h2>
-                <p className="text-xs text-zinc-400 mt-1.5">
-                  Sign in to access your {activeRole === 'admin' ? 'admin' : 'employee'} workspace
-                </p>
+            {error && (
+              <div className="mb-4 px-3 py-2.5 text-sm rounded-lg bg-rose-950/50 border border-rose-900/70 text-rose-300">
+                {error}
+              </div>
+            )}
+            {message && (
+              <div className="mb-4 px-3 py-2.5 text-sm rounded-lg bg-emerald-950/50 border border-emerald-900/70 text-emerald-300">
+                {message}
+              </div>
+            )}
+
+            <form onSubmit={submitHandler} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">Email</label>
+                <input
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+                  type="text"
+                  inputMode="email"
+                  placeholder={activeRole === 'admin' ? 'admin@123' : 'name@company.com'}
+                />
               </div>
 
-              {error && (
-                <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 px-4 py-3 mb-6 text-sm rounded-xl text-center">
-                  {error}
-                </div>
-              )}
-              {message && (
-                <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 mb-6 text-sm rounded-xl text-center">
-                  {message}
-                </div>
-              )}
-
-              <div className="space-y-5 mb-6">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
-                    Email
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                      <Mail className="text-zinc-500" size={18} />
-                    </div>
-                    <input
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-zinc-600"
-                      type="text"
-                      inputMode="email"
-                      placeholder={activeRole === 'admin' ? 'admin@123' : 'employee@company.com'}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                      <Lock className="text-zinc-500" size={18} />
-                    </div>
-                    <input
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-zinc-600"
-                      type="password"
-                      placeholder="Enter your password"
-                    />
-                  </div>
-                </div>
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">Password</label>
+                <input
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+                  type="password"
+                  placeholder="••••••••"
+                />
               </div>
 
-              <div className="flex items-center justify-between mb-7">
-                <label className="flex items-center space-x-2 cursor-pointer group">
+              <div className="flex items-center justify-between pt-1">
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-zinc-400 hover:text-zinc-200">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="custom-checkbox focus:ring-2 focus:ring-blue-500/20 outline-none"
+                    className="rounded border-zinc-700 bg-[#09090b] accent-zinc-100 cursor-pointer"
                   />
-                  <span className="text-sm text-zinc-400 group-hover:text-zinc-200 transition-colors">
-                    Remember me
-                  </span>
+                  Remember me
                 </label>
                 <button
                   type="button"
@@ -192,7 +162,7 @@ const Login = () => {
                     setError('');
                     setMessage('');
                   }}
-                  className="text-sm text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+                  className="text-xs text-zinc-400 hover:text-zinc-200 underline underline-offset-4 cursor-pointer"
                 >
                   Forgot password?
                 </button>
@@ -200,81 +170,61 @@ const Login = () => {
 
               <button
                 disabled={loading}
-                className="w-full text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 font-semibold rounded-xl px-4 py-3.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-sm rounded-lg py-2.5 transition-colors disabled:opacity-50 cursor-pointer mt-2"
               >
-                {loading ? 'Signing in...' : 'Sign In'}
+                {loading ? 'Signing in...' : 'Sign in'}
               </button>
             </form>
           </>
         ) : (
-          <form onSubmit={submitResetRequestHandler}>
-            <div className="mb-8 text-center">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 mb-4">
-                <Lock className="text-white" size={22} />
-              </div>
-              <h2 className="text-2xl font-bold text-white tracking-tight">Reset Password</h2>
-              <p className="text-sm text-zinc-400 mt-1.5">
-                Submit a password reset request for admin approval.
+          <form onSubmit={submitResetRequestHandler} className="space-y-4">
+            <div className="mb-4">
+              <h1 className="text-lg font-semibold text-zinc-100">Reset password</h1>
+              <p className="text-sm text-zinc-400 mt-1">
+                Submit a request for admin approval.
               </p>
             </div>
 
             {error && (
-              <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 px-4 py-3 mb-6 text-sm rounded-xl text-center">
+              <div className="px-3 py-2.5 text-sm rounded-lg bg-rose-950/50 border border-rose-900/70 text-rose-300">
                 {error}
               </div>
             )}
-            {message && (
-              <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 mb-6 text-sm rounded-xl text-center">
-                {message}
-              </div>
-            )}
 
-            <div className="space-y-5 mb-7">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <Mail className="text-zinc-500" size={18} />
-                  </div>
-                  <input
-                    required
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                    className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-amber-500/50 focus:ring-2 focus:ring-amber-500/20 transition-all placeholder:text-zinc-600"
-                    type="email"
-                    placeholder="employee@company.com"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
-                  New Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <Lock className="text-zinc-500" size={18} />
-                  </div>
-                  <input
-                    required
-                    value={proposedPassword}
-                    onChange={(e) => setProposedPassword(e.target.value)}
-                    className="w-full bg-[#0a0a0a] border border-zinc-800 text-white pl-11 pr-4 py-3 rounded-xl outline-none focus:border-amber-500/50 focus:ring-2 focus:ring-amber-500/20 transition-all placeholder:text-zinc-600"
-                    type="password"
-                    placeholder="Enter new password"
-                  />
-                </div>
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                Email address
+              </label>
+              <input
+                required
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+                type="email"
+                placeholder="name@company.com"
+              />
             </div>
 
-            <div className="flex flex-col gap-3">
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                New password
+              </label>
+              <input
+                required
+                value={proposedPassword}
+                onChange={(e) => setProposedPassword(e.target.value)}
+                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+                type="password"
+                placeholder="Enter new password"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2 pt-2">
               <button
                 disabled={loading}
-                className="w-full text-white bg-amber-600 hover:bg-amber-500 font-semibold rounded-xl px-4 py-3.5 transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-sm rounded-lg py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
               >
-                {loading ? 'Submitting...' : 'Submit Request'}
+                {loading ? 'Submitting...' : 'Submit request'}
               </button>
               <button
                 type="button"
@@ -283,9 +233,9 @@ const Login = () => {
                   setError('');
                   setMessage('');
                 }}
-                className="w-full bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 font-semibold rounded-xl px-4 py-3.5 transition-all cursor-pointer"
+                className="w-full bg-transparent border border-zinc-800 hover:bg-zinc-800/60 text-zinc-300 font-medium text-sm rounded-lg py-2.5 transition-colors cursor-pointer"
               >
-                Back to Sign In
+                Back to sign in
               </button>
             </div>
           </form>
