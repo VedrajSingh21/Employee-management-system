@@ -86,10 +86,15 @@ Task status values are `new`, `accepted`, `completed`, and `failed`. This reposi
 
 ```text
 src/
-  Components/   Login, dashboards, employee management, and task UI
+  Components/
+    Admin/      Employee management, task creation, global task list, reset requests
+    Auth/       Login and password reset
+    Dashboard/  Admin and employee dashboard views
+    Layout/     Shared header and sidebar navigation
+    Tasklist/   Employee task summary cards and task status actions
   Context/      Authentication and task state
   assets/       App images and static assets
-  utils/        Supabase client and local-storage helpers
+  utils/        Supabase client and local storage helpers
 public/         Static public assets
 ```
 
