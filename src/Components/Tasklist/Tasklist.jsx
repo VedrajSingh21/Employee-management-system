@@ -10,7 +10,7 @@ const Tasklist = () => {
 
   if (tasks.length === 0) {
     return (
-      <div className="bg-[#111113] border border-dashed border-zinc-800 rounded-xl py-14 text-center text-sm text-zinc-500">
+      <div className="bg-white border border-dashed border-[#e6dcde] rounded-xl py-14 text-center text-sm text-[#8a7c7f]">
         No tasks assigned to you yet.
       </div>
     );

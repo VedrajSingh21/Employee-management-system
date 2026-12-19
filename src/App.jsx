@@ -15,7 +15,7 @@ const App = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-[#050505] text-zinc-400 text-sm">
+      <div className="flex items-center justify-center h-screen bg-[#f8f5f5] text-[#7a1c24] text-sm font-medium">
         Loading...
       </div>
     );

@@ -19,7 +19,7 @@ const NewTask = ({ task }) => {
         <button
           onClick={handleAccept}
           disabled={isSubmitting}
-          className="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-medium py-2 px-3 text-xs rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+          className="w-full bg-[#7a1c24] hover:bg-[#5c141a] text-white font-medium py-2 px-3 text-xs rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
         >
           {isSubmitting ? 'Accepting...' : 'Accept Task'}
         </button>

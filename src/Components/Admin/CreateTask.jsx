@@ -75,10 +75,10 @@ const CreateTask = () => {
   };
 
   return (
-    <div className="bg-[#111113] border border-zinc-800 rounded-xl p-6">
-      <div className="mb-6 pb-4 border-b border-zinc-800">
-        <h2 className="text-lg font-semibold text-zinc-100">Create Task</h2>
-        <p className="text-sm text-zinc-400 mt-0.5">
+    <div className="bg-white border border-[#e6dcde] rounded-xl p-6 shadow-xs">
+      <div className="mb-6 pb-4 border-b border-[#efe7e8]">
+        <h2 className="text-lg font-semibold text-[#261d1f]">Create Task</h2>
+        <p className="text-sm text-[#6b5b5e] mt-0.5">
           Assign a new task with a due date and priority.
         </p>
       </div>
@@ -87,8 +87,8 @@ const CreateTask = () => {
         <div
           className={`mb-5 px-3.5 py-2.5 text-sm rounded-lg border ${
             status.type === 'error'
-              ? 'bg-rose-950/50 text-rose-300 border-rose-900/70'
-              : 'bg-emerald-950/50 text-emerald-300 border-emerald-900/70'
+              ? 'bg-rose-50 text-rose-800 border-rose-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
           }`}
         >
           {status.text}
@@ -98,12 +98,12 @@ const CreateTask = () => {
       <form onSubmit={submitHandler} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Task Title</label>
+            <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Task Title</label>
             <input
               required
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
-              className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+              className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] placeholder:text-[#9c8c90]"
               type="text"
               placeholder="e.g., Update onboarding guide"
             />
@@ -111,23 +111,23 @@ const CreateTask = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Due Date</label>
+              <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Due Date</label>
               <input
                 required
                 value={taskDate}
                 onChange={(e) => setTaskDate(e.target.value)}
-                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 [color-scheme:dark]"
+                className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24]"
                 type="date"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Assign To</label>
+              <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Assign To</label>
               <select
                 required
                 value={assignTo}
                 onChange={(e) => setAssignTo(e.target.value)}
-                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 cursor-pointer"
+                className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] cursor-pointer"
               >
                 <option value="" disabled>
                   {employees.length === 0 ? 'Add an employee first' : 'Select employee'}
@@ -143,23 +143,23 @@ const CreateTask = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Category</label>
+              <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Category</label>
               <input
                 required
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+                className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] placeholder:text-[#9c8c90]"
                 type="text"
                 placeholder="e.g., Design, Backend"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Priority</label>
+              <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Priority</label>
               <select
                 value={priorityLevel}
                 onChange={(e) => setPriorityLevel(e.target.value)}
-                className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 cursor-pointer"
+                className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] cursor-pointer"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -171,12 +171,12 @@ const CreateTask = () => {
 
         <div className="flex flex-col justify-between">
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Description</label>
+            <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Description</label>
             <textarea
               required
               value={taskDescription}
               onChange={(e) => setTaskDescription(e.target.value)}
-              className="w-full h-44 bg-[#09090b] border border-zinc-800 text-zinc-100 p-3 text-sm rounded-lg outline-none focus:border-zinc-500 resize-none placeholder:text-zinc-600"
+              className="w-full h-44 bg-white border border-[#d9cccf] text-[#261d1f] p-3 text-sm rounded-lg outline-none focus:border-[#7a1c24] resize-none placeholder:text-[#9c8c90]"
               placeholder="Write details and acceptance criteria for this task..."
             />
           </div>
@@ -184,7 +184,7 @@ const CreateTask = () => {
           <div className="mt-4 flex justify-end">
             <button
               disabled={loading}
-              className="bg-zinc-100 hover:bg-white text-zinc-950 px-5 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 cursor-pointer"
+              className="bg-[#7a1c24] hover:bg-[#5c141a] text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Creating...' : 'Create Task'}
             </button>

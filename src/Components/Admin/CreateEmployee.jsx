@@ -27,10 +27,10 @@ const CreateEmployee = () => {
   };
 
   return (
-    <div className="bg-[#111113] border border-zinc-800 rounded-xl p-6">
-      <div className="mb-6 pb-4 border-b border-zinc-800">
-        <h2 className="text-lg font-semibold text-zinc-100">Add Employee</h2>
-        <p className="text-sm text-zinc-400 mt-0.5">
+    <div className="bg-white border border-[#e6dcde] rounded-xl p-6 shadow-xs">
+      <div className="mb-6 pb-4 border-b border-[#efe7e8]">
+        <h2 className="text-lg font-semibold text-[#261d1f]">Add Employee</h2>
+        <p className="text-sm text-[#6b5b5e] mt-0.5">
           Create a new employee account for your team.
         </p>
       </div>
@@ -39,8 +39,8 @@ const CreateEmployee = () => {
         <div
           className={`mb-5 px-3.5 py-2.5 text-sm rounded-lg border ${
             status.type === 'error'
-              ? 'bg-rose-950/50 text-rose-300 border-rose-900/70'
-              : 'bg-emerald-950/50 text-emerald-300 border-emerald-900/70'
+              ? 'bg-rose-50 text-rose-800 border-rose-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
           }`}
         >
           {status.text}
@@ -50,24 +50,24 @@ const CreateEmployee = () => {
       <form onSubmit={submitHandler} className="max-w-xl space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Full Name</label>
+            <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Full Name</label>
             <input
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+              className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] placeholder:text-[#9c8c90]"
               type="text"
               placeholder="Jane Doe"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Email</label>
+            <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Email</label>
             <input
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+              className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] placeholder:text-[#9c8c90]"
               type="email"
               placeholder="jane@company.com"
             />
@@ -75,14 +75,14 @@ const CreateEmployee = () => {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+          <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">
             Temporary Password
           </label>
           <input
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full bg-[#09090b] border border-zinc-800 text-zinc-100 px-3 py-2 text-sm rounded-lg outline-none focus:border-zinc-500 placeholder:text-zinc-600"
+            className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] placeholder:text-[#9c8c90]"
             type="password"
             placeholder="Set an initial password"
           />
@@ -91,7 +91,7 @@ const CreateEmployee = () => {
         <div className="pt-2">
           <button
             disabled={loading}
-            className="bg-zinc-100 hover:bg-white text-zinc-950 px-5 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 cursor-pointer"
+            className="bg-[#7a1c24] hover:bg-[#5c141a] text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Creating...' : 'Create Employee'}
           </button>

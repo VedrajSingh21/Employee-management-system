@@ -43,7 +43,7 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#09090b] text-zinc-200 overflow-hidden">
+    <div className="flex h-screen w-full bg-[#f8f5f5] text-[#261d1f] overflow-hidden">
       <Sidebar navItems={navItems} activeTab={activeTab} onSelectTab={handleSelectTab} />
 
       <div className="flex-1 flex flex-col h-full overflow-hidden">

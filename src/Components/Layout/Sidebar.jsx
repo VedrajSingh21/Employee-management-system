@@ -2,9 +2,9 @@ import React from 'react';
 
 const Sidebar = ({ navItems, activeTab, onSelectTab }) => {
   return (
-    <aside className="w-56 bg-[#0c0c0e] border-r border-zinc-800 flex flex-col h-full shrink-0">
-      <div className="h-14 px-5 border-b border-zinc-800 flex items-center">
-        <span className="text-sm font-semibold text-zinc-100 tracking-tight">
+    <aside className="w-56 bg-[#6e1720] text-white flex flex-col h-full shrink-0">
+      <div className="h-14 px-5 border-b border-white/15 flex items-center">
+        <span className="text-sm font-semibold tracking-tight text-white">
           EMS Workspace
         </span>
       </div>
@@ -18,8 +18,8 @@ const Sidebar = ({ navItems, activeTab, onSelectTab }) => {
               onClick={() => onSelectTab(item.id)}
               className={`flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors text-left cursor-pointer ${
                 isActive
-                  ? 'bg-zinc-800 text-zinc-100'
-                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
+                  ? 'bg-white text-[#6e1720] shadow-xs'
+                  : 'text-white/80 hover:text-white hover:bg-white/10'
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -27,7 +27,13 @@ const Sidebar = ({ navItems, activeTab, onSelectTab }) => {
                 {item.label}
               </span>
               {item.badge ? (
-                <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold text-[11px] px-1.5 py-0.2 rounded">
+                <span
+                  className={`font-semibold text-[11px] px-1.5 py-0.2 rounded ${
+                    isActive
+                      ? 'bg-[#6e1720] text-white'
+                      : 'bg-white text-[#6e1720]'
+                  }`}
+                >
                   {item.badge}
                 </span>
               ) : null}

@@ -67,10 +67,10 @@ const ResetRequests = ({ onRequestsChange }) => {
   };
 
   return (
-    <div className="bg-[#111113] border border-zinc-800 rounded-xl p-6">
-      <div className="mb-5 pb-4 border-b border-zinc-800">
-        <h2 className="text-lg font-semibold text-zinc-100">Password Reset Requests</h2>
-        <p className="text-sm text-zinc-400 mt-0.5">
+    <div className="bg-white border border-[#e6dcde] rounded-xl p-6 shadow-xs">
+      <div className="mb-5 pb-4 border-b border-[#efe7e8]">
+        <h2 className="text-lg font-semibold text-[#261d1f]">Password Reset Requests</h2>
+        <p className="text-sm text-[#6b5b5e] mt-0.5">
           Approve or reject pending employee password reset requests.
         </p>
       </div>
@@ -79,8 +79,8 @@ const ResetRequests = ({ onRequestsChange }) => {
         <div
           className={`mb-5 px-3.5 py-2.5 text-sm rounded-lg border ${
             status.type === 'error'
-              ? 'bg-rose-950/50 text-rose-300 border-rose-900/70'
-              : 'bg-emerald-950/50 text-emerald-300 border-emerald-900/70'
+              ? 'bg-rose-50 text-rose-800 border-rose-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
           }`}
         >
           {status.text}
@@ -88,7 +88,7 @@ const ResetRequests = ({ onRequestsChange }) => {
       )}
 
       {requests.length === 0 ? (
-        <div className="py-12 text-center text-sm text-zinc-500 border border-dashed border-zinc-800 rounded-lg">
+        <div className="py-12 text-center text-sm text-[#8a7c7f] border border-dashed border-[#e6dcde] rounded-lg">
           No pending reset requests.
         </div>
       ) : (
@@ -96,11 +96,11 @@ const ResetRequests = ({ onRequestsChange }) => {
           {requests.map((req) => (
             <div
               key={req.id}
-              className="bg-[#09090b] border border-zinc-800 p-4 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="bg-[#fdfbfc] border border-[#e6dcde] p-4 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div>
-                <p className="text-sm font-medium text-zinc-100">{req.email}</p>
-                <p className="text-xs text-zinc-500 mt-0.5">
+                <p className="text-sm font-medium text-[#261d1f]">{req.email}</p>
+                <p className="text-xs text-[#8a7c7f] mt-0.5">
                   Requested {new Date(req.requestedAt).toLocaleString()}
                 </p>
               </div>
@@ -111,18 +111,18 @@ const ResetRequests = ({ onRequestsChange }) => {
                   placeholder="New password"
                   value={passwords[req.id] || ''}
                   onChange={(e) => handlePasswordChange(req.id, e.target.value)}
-                  className="bg-[#111113] border border-zinc-800 text-zinc-100 px-3 py-1.5 rounded-md outline-none focus:border-zinc-500 text-sm placeholder:text-zinc-600 min-w-[180px]"
+                  className="bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-1.5 rounded-md outline-none focus:border-[#7a1c24] text-sm placeholder:text-[#9c8c90] min-w-[180px]"
                 />
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleApprove(req.id, req.email)}
-                    className="flex-1 sm:flex-initial bg-zinc-100 hover:bg-white text-zinc-950 px-3.5 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
+                    className="flex-1 sm:flex-initial bg-[#7a1c24] hover:bg-[#5c141a] text-white px-3.5 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
                   >
                     Approve
                   </button>
                   <button
                     onClick={() => handleReject(req.id, req.email)}
-                    className="flex-1 sm:flex-initial bg-transparent hover:bg-rose-950/40 text-zinc-400 hover:text-rose-300 border border-zinc-800 hover:border-rose-900/60 px-3.5 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
+                    className="flex-1 sm:flex-initial bg-white hover:bg-rose-50 text-[#6b5b5e] hover:text-rose-700 border border-[#d9cccf] hover:border-rose-200 px-3.5 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
                   >
                     Reject
                   </button>
