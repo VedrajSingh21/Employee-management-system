@@ -1,26 +1,44 @@
-# Employee Management System
+# Employee Management System (EMS)
 
-A role-based Employee Management System (EMS) built with React, Vite, Tailwind CSS, and Supabase. Administrators can manage employees, assign tasks, and handle password reset requests, while employees can track and update their assigned tasks.
+A role-based Employee Management System built with React, Vite, Tailwind CSS, and Supabase. Administrators manage team members, assign tasks, and handle password reset requests, while employees track and update their assigned work in real time.
 
-## Features
+**[Live Demo](https://employee-management-system-theta-blue.vercel.app)**
 
-### Admin Dashboard
-- **Add & Manage Employees**: Create employee accounts and remove team members.
-- **Create & Assign Tasks**: Set task title, description, due date, category, and priority (`low`, `medium`, `high`).
-- **All Tasks Overview**: Monitor all tasks across the team with status indicators.
-- **Password Reset Requests**: Approve or reject employee password reset requests.
+![Employee Management System Overview](docs/images/ems-banner.jpg)
 
-### Employee Dashboard
-- **Task Summary Cards**: View counts for `New`, `In Progress`, `Completed`, and `Failed` tasks.
-- **Task Workflow**: Accept new tasks and mark them as completed or failed:
-  ```text
-  new -> accepted -> completed
-                  -> failed
-  ```
+---
+
+## Key Features
+
+### Admin Workspace
+- **Team Management**: Add new employee accounts and remove team members.
+- **Task Assignment**: Create tasks with title, description, due date, category, and priority (`low`, `medium`, `high`).
+- **Global Task Tracking**: Monitor all assigned tasks across the team with live status badges.
+- **Password Reset Queue**: Review, approve, or reject employee password reset requests.
+
+### Employee Workspace
+- **Task Summary**: At-a-glance counts for `New`, `In Progress`, `Completed`, and `Failed` tasks.
+- **Actionable Task Cards**: Accept incoming tasks and mark active tasks as completed or failed.
+
+---
+
+## How It Works
+
+![Admin to Employee Task Workflow](docs/images/ems-workflow.jpg)
+
+1. **Admin** signs in, adds employees, and assigns tasks with due dates and priorities.
+2. **Employee** signs in to view their assigned queue and accepts new tasks (`new -> accepted`).
+3. **Employee** updates the final outcome (`completed` or `failed`), which syncs immediately to the Admin overview.
+
+---
 
 ## Tech Stack
-- **Frontend**: React 19, Vite, Tailwind CSS v4, Lucide React
-- **Backend / Database**: Supabase (`@supabase/supabase-js`) with local storage fallback for offline/demo use
+
+- **Frontend**: React 19, Vite 8, Tailwind CSS v4, Lucide React
+- **Backend & Database**: Supabase (`@supabase/supabase-js`) with `localStorage` fallback for offline/demo use
+- **Deployment**: Vercel
+
+---
 
 ## Getting Started
 
@@ -28,7 +46,7 @@ A role-based Employee Management System (EMS) built with React, Vite, Tailwind C
 - Node.js 20+
 - A [Supabase](https://supabase.com/) project
 
-### 1. Clone and install dependencies
+### 1. Clone and install
 ```sh
 git clone https://github.com/VedrajSingh21/Employee-management-system.git
 cd Employee-management-system
@@ -36,7 +54,7 @@ npm install
 ```
 
 ### 2. Configure environment variables
-Copy `.env.example` to `.env` and add your Supabase credentials:
+Copy `.env.example` to `.env` and add your Supabase project URL and publishable/anon key:
 ```sh
 cp .env.example .env
 ```
@@ -46,7 +64,7 @@ VITE_SUPABASE_ANON_KEY=your-supabase-publishable-or-anon-key
 ```
 
 ### 3. Set up the Supabase database
-Open your Supabase Dashboard → **SQL Editor** and run the SQL in [`supabase/schema.sql`](supabase/schema.sql) to create the `profiles` and `tasks` tables along with their RLS policies.
+Open your Supabase Dashboard → **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql) to create the `profiles` and `tasks` tables and their RLS policies.
 
 ### 4. Start the development server
 ```sh
@@ -54,17 +72,14 @@ npm run dev
 ```
 
 ### Default Admin Login
-Select the **Admin** tab on the login screen and sign in with:
+Select the **Admin** tab on the login page and sign in with:
 - **Email**: `admin@123`
 - **Password**: `EMS`
 
-## Scripts
-- `npm run dev` — Start the Vite development server
-- `npm run build` — Build for production into `dist/`
-- `npm run preview` — Preview the production build
-- `npm run lint` — Run ESLint
+---
 
 ## Project Structure
+
 ```text
 src/
   Components/
@@ -74,15 +89,25 @@ src/
     Layout/     Shared header and sidebar navigation
     Tasklist/   Employee task summary cards and task status actions
   Context/      Authentication and task state
-  assets/       Static images and icons
+  assets/       Static icons and images
   utils/        Supabase client and local storage helpers
 supabase/
   schema.sql    Database schema and RLS policies
+docs/
+  images/       README banner and workflow illustrations
 public/         Public static assets
 ```
 
+## Available Scripts
+
+- `npm run dev` — Start the Vite development server
+- `npm run build` — Build for production into `dist/`
+- `npm run preview` — Preview the production build
+- `npm run lint` — Run ESLint
+
 ## Production Notes
-Before deploying to production with real user data:
+
+Before deploying for real organizational data:
 - Replace the demo admin login (`admin@123`) with a real Supabase Auth admin account.
-- Tighten the development RLS policies in `supabase/schema.sql` to restrict reads/writes by `auth.uid()` and user role.
-- Never place a Supabase `service_role` key in `.env` or any `VITE_` variable.
+- Tighten the development RLS policies in `supabase/schema.sql` to restrict reads and writes by `auth.uid()` and user role.
+- Never expose a Supabase `service_role` key in `.env` or any `VITE_` variable.
