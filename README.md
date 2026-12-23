@@ -4,6 +4,8 @@ A role-based Employee Management System built with React, Vite, Tailwind CSS, an
 
 **[Live Demo](https://employee-management-system-theta-blue.vercel.app)**
 
+> **Demo only:** Use synthetic examples, not real employee information or workplace credentials. See [production readiness](docs/production-readiness.md) for the separate production baseline and release checklist.
+
 ![Employee Management System Overview](docs/images/ems-banner.jpg)
 
 ---
@@ -71,7 +73,7 @@ Open your Supabase Dashboard → **SQL Editor** and run [`supabase/schema.sql`](
 npm run dev
 ```
 
-### Default Admin Login
+### Demo Admin Login
 Select the **Admin** tab on the login page and sign in with:
 - **Email**: `admin@123`
 - **Password**: `EMS`
@@ -107,7 +109,4 @@ public/         Public static assets
 
 ## Production Notes
 
-Before deploying for real organizational data:
-- Replace the demo admin login (`admin@123`) with a real Supabase Auth admin account.
-- Tighten the development RLS policies in `supabase/schema.sql` to restrict reads and writes by `auth.uid()` and user role.
-- Never expose a Supabase `service_role` key in `.env` or any `VITE_` variable.
+The existing application and setup above are intentionally demonstration-only. Before any real-data deployment, follow [the production readiness guide](docs/production-readiness.md), including the separate [candidate production schema](supabase/production-schema.sql), authorization checks, and remaining Auth and UI release gates. Do not apply the candidate schema to the demo database or expose privileged keys in frontend variables.
