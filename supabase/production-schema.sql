@@ -1,7 +1,7 @@
 -- Candidate production schema for a NEW, isolated Supabase project.
 -- Not a migration: existing demo tables cause this transaction to abort.
 -- See docs/production-readiness.md before applying. Never use real data
--- until the client has been adapted and the authorization tests pass.
+-- until real Supabase Auth and end-to-end authorization tests pass.
 begin;
 
 create table public.profiles (

@@ -1,112 +1,54 @@
 # Employee Management System (EMS)
 
-A role-based Employee Management System built with React, Vite, Tailwind CSS, and Supabase. Administrators manage team members, assign tasks, and handle password reset requests, while employees track and update their assigned work in real time.
+React 19, Vite 8 and Tailwind CSS task-management demonstration. The public demo is intentionally synthetic and browser-local. A separate workspace candidate uses Supabase Auth and database row-level security.
 
-**[Live Demo](https://employee-management-system-theta-blue.vercel.app)**
+**[Portfolio demo](https://employee-management-system-theta-blue.vercel.app)**
 
-> **Demo only:** Use synthetic examples, not real employee information or workplace credentials. See [production readiness](docs/production-readiness.md) for the separate production baseline and release checklist.
+> Use fictional information only. The live demo is not approved for workplace data. This repository's new workspace candidate has not been deployed or validated against a real Supabase instance.
 
 ![Employee Management System Overview](docs/images/ems-banner.jpg)
 
----
+## Run the demo (no API keys or database)
 
-## Key Features
+Use Node.js 22 or newer.
 
-### Admin Workspace
-- **Team Management**: Add new employee accounts and remove team members.
-- **Task Assignment**: Create tasks with title, description, due date, category, and priority (`low`, `medium`, `high`).
-- **Global Task Tracking**: Monitor all assigned tasks across the team with live status badges.
-- **Password Reset Queue**: Review, approve, or reject employee password reset requests.
-
-### Employee Workspace
-- **Task Summary**: At-a-glance counts for `New`, `In Progress`, `Completed`, and `Failed` tasks.
-- **Actionable Task Cards**: Accept incoming tasks and mark active tasks as completed or failed.
-
----
-
-## How It Works
-
-![Admin to Employee Task Workflow](docs/images/ems-workflow.jpg)
-
-1. **Admin** signs in, adds employees, and assigns tasks with due dates and priorities.
-2. **Employee** signs in to view their assigned queue and accepts new tasks (`new -> accepted`).
-3. **Employee** updates the final outcome (`completed` or `failed`), which syncs immediately to the Admin overview.
-
----
-
-## Tech Stack
-
-- **Frontend**: React 19, Vite 8, Tailwind CSS v4, Lucide React
-- **Backend & Database**: Supabase (`@supabase/supabase-js`) with `localStorage` fallback for offline/demo use
-- **Deployment**: Vercel
-
----
-
-## Getting Started
-
-### Prerequisites
-- Node.js 20+
-- A [Supabase](https://supabase.com/) project
-
-### 1. Clone and install
 ```sh
 git clone https://github.com/VedrajSingh21/Employee-management-system.git
 cd Employee-management-system
-npm install
-```
-
-### 2. Configure environment variables
-Copy `.env.example` to `.env` and add your Supabase project URL and publishable/anon key:
-```sh
-cp .env.example .env
-```
-```env
-VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-publishable-or-anon-key
-```
-
-### 3. Set up the Supabase database
-Open your Supabase Dashboard → **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql) to create the `profiles` and `tasks` tables and their RLS policies.
-
-### 4. Start the development server
-```sh
+npm ci
 npm run dev
 ```
 
-### Demo Admin Login
-Select the **Admin** tab on the login page and sign in with:
-- **Email**: `admin@123`
-- **Password**: `EMS`
+Select the Admin tab and use the publicly documented **synthetic demo** credentials: email `admin@123`, password `EMS`. Add a fictional employee, assign a task and sign out. Sign in as that employee to accept and complete the task. The demo's simulated reset queue and state stay in browser storage; do not enter real credentials or employee information. The default build makes no Supabase calls. Clear browser site data to reset the demo.
 
----
+![Admin to Employee Task Workflow](docs/images/ems-workflow.jpg)
 
-## Project Structure
+## Separate workspace candidate
 
-```text
-src/
-  Components/
-    Admin/      Employee management, task creation, global task list, reset requests
-    Auth/       Login and password reset
-    Dashboard/  Admin and employee dashboard views
-    Layout/     Shared header and sidebar navigation
-    Tasklist/   Employee task summary cards and task status actions
-  Context/      Authentication and task state
-  assets/       Static icons and images
-  utils/        Supabase client and local storage helpers
-supabase/
-  schema.sql    Database schema and RLS policies
-docs/
-  images/       README banner and workflow illustrations
-public/         Public static assets
+The workspace is an explicit, separate build, not a runtime switch. It loads only Supabase-authenticated, verified profiles, enables admin task assignment and employee-owned status changes, and uses verified Auth recovery rather than storing proposed passwords. Employee account provisioning/removal is a trusted operator action. No browser-side service keys, demo-login fallback, or local task storage are available in the workspace bundle.
+
+Read the [release gate and isolated setup](docs/production-readiness.md) before configuring anything. **Do not connect this build to the public demo database or real records.**
+
+```sh
+# Only after configuring a separate disposable workspace via the guide
+npm run dev:workspace
+npm run build:workspace
 ```
 
-## Available Scripts
+## Verification (local, no external services)
 
-- `npm run dev` — Start the Vite development server
-- `npm run build` — Build for production into `dist/`
-- `npm run preview` — Preview the production build
-- `npm run lint` — Run ESLint
+```sh
+npm run lint
+npm test
+npm run verify:builds
+```
 
-## Production Notes
+Tests include actual in-process PostgreSQL row-level policies and transition triggers with synthetic identities and a minimal Supabase Auth identity shim; mock Auth/REST adapter tests; and separate bundle checks. An optional headless Chromium smoke (Python Playwright + Chromium, run `python scripts/smoke-browser.py` after building with workspace credentials unset) checks the actual demo login, employee creation, assignment, acceptance/completion, sign-out and blocked unconfigured workspace, without external requests. It is not a full Supabase Auth/PostgREST test. No hosted database, email or deployment access is needed for these checks.
 
-The existing application and setup above are intentionally demonstration-only. Before any real-data deployment, follow [the production readiness guide](docs/production-readiness.md), including the separate [candidate production schema](supabase/production-schema.sql), authorization checks, and remaining Auth and UI release gates. Do not apply the candidate schema to the demo database or expose privileged keys in frontend variables.
+## Scripts
+
+- `npm run dev`, `npm run build`, `npm run preview`: browser-only demo (output `dist/`).
+- `npm run dev:workspace`, `npm run build:workspace`: separate candidate (output `dist-workspace/`).
+- `npm run lint`, `npm test`, `npm run verify:builds`: repeatable offline verification.
+
+The old [demo SQL schema](supabase/schema.sql) is historical and deliberately insecure. Do not apply it. The isolated [workspace schema](supabase/production-schema.sql) and [policy smoke checks](supabase/production-policy-smoke.sql) are the candidate database baseline.

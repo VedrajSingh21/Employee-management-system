@@ -1,33 +1,49 @@
-# Production readiness: separate from the public demo
+# Workspace release gate
 
-The portfolio deployment is a **demonstration with synthetic data only**. Demo credentials, local browser storage, and `supabase/schema.sql` are intended for that use. Do not enter workplace records or real employee credentials in the demo.
+The portfolio deployment is a synthetic demo only. The default repository build is browser-local: no remote database, no provider credentials, no Supabase fallback. Never enter real employee records or passwords. The historical `supabase/schema.sql` is **not safe** and is not needed by the demo. No live deployment or database was changed by this branch.
 
-This branch adds a **candidate database baseline**, not a completed production conversion. It must not be applied to the live demo or to a populated Supabase instance.
+## Isolated candidate setup (trusted operator)
 
-## Database baseline
+1. Create a **separate disposable local/test Supabase instance** with no real data. Never reuse the demo or a populated project. Apply [production-schema.sql](../supabase/production-schema.sql) as the database operator. Its transaction fails if matching tables already exist; it is not a migration.
+2. Disable public user signup in Auth. Set up email delivery and exact redirect allowlisting for your isolated workspace origin. Use only test inboxes. Use the Auth dashboard's trusted operator action to invite/provision a synthetic admin and two synthetic employees. Roles are never sourced from editable Auth user metadata.
+3. In the trusted SQL editor, add each verified Auth user's matching profile. Replace the example UUID with the actual UUID verified in the isolated Auth dashboard; no browser UI can create or elevate a profile.
 
-Use [production-schema.sql](../supabase/production-schema.sql) only in a fresh, disposable Supabase project for validation. It is intentionally not an in-place migration. The baseline:
-- Links profile identity to Supabase Auth, with user UUIDs as the primary key.
-- Removes application-table grants from anonymous users.
-- Allows authenticated users to view their own profile and assigned tasks; admins can view all profiles and tasks.
-- Allows admins to create and delete tasks, but not assign privileges from the browser.
-- Allows employees to change only the status of their own tasks, along the defined workflow.
-- Requires a trusted backend or administrator to provision and remove accounts and profiles; browser clients cannot assign roles.
+```sql
+-- Trusted operator only; examples use reserved synthetic addresses.
+insert into public.profiles(id, email, full_name, role)
+select id, email, 'Fixture Admin', 'admin'
+from auth.users
+where id = '00000000-0000-4000-8000-000000000001'
+  and email = 'admin@ems.test';
+-- Repeat with each employee's verified UUID/email and role 'employee'.
+-- Confirm there is exactly one matching row before each operation.
+```
 
-The policy design follows Supabase's [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [column privileges](https://supabase.com/docs/guides/database/postgres/column-level-security), and [user management](https://supabase.com/docs/guides/auth/managing-user-data) guidance.
+Employee removal/disablement must be performed by a trusted operator using the Auth admin tools, after confirming the account and task impact; foreign keys cascade profile/assigned task deletion. No client stores or accepts a privileged key. Do not give browser users access to SQL or Auth administration. An automated, audited provisioning endpoint is future scope; manual operator provisioning is the supported candidate workflow.
 
-## Validation before use
+4. Copy `.env.example` to `.env.production-workspace.local` and enter the isolated instance's URL and **publishable/anon** key only. Do not place service-role or secret keys in any `VITE_*` variable. The explicit mode rejects missing config, placeholder URLs, and non-publishable keys; it never falls back to demo.
+5. Run `npm run dev:workspace`. For a separate candidate deployment use `npm run build:workspace` and its `dist-workspace/` output on a distinct origin (not the portfolio demo). Settings must allow recovery redirect to that exact workspace origin. No live service changes or real-data migration are authorized by this branch.
 
-In a disposable project with no records, apply the production schema as the project database administrator. Run [production-policy-smoke.sql](../supabase/production-policy-smoke.sql) in a transaction with the same administrator; the fixture records roll back. The script tests anonymous privileges, both roles' data visibility, assignment ownership, status permissions, invalid transitions, profile-role writes, and unauthorized creation/deletion. If a check fails, resolve it before proceeding. This branch does not claim those checks have been executed against a Supabase project.
+## Database and application boundary
 
-## Remaining application release gate
+- Profile UUID references `auth.users`. RLS grants only own profile for employees and all profiles for admins.
+- Anonymous application-table grants removed. Profile role assignment is trusted-operator only.
+- Admin can assign tasks to a provisioned employee, must be creator, and initially set `new`. Admin deletion is a database permission, not exposed as a browser task action.
+- Employees can view their own tasks and update only `status`. A trigger enforces `new → accepted → completed/failed`. Server-side RLS and column privileges implement the real boundaries; the browser checks only improve UX and report errors.
+- Production obtains the current user using Supabase Auth `getUser()`, verifies the profile UUID and role, and clears existing workspace records when the auth state changes. Recovery uses Supabase Auth's verified email flow. It does not store proposed passwords or demo credentials; the Supabase client maintains its own auth token store under a separate key.
+- The UI uses a distinct build; no demo code is included. The demo ignores Supabase settings and remains synthetic.
 
-- [ ] Add an explicit production mode with required Supabase configuration; never fall back to a demo login, local session, locally saved password, task record, or reset request in production.
-- [ ] Authenticate through Supabase only and fail closed when a profile cannot be loaded. Provision the initial administrator as a real Auth user with an administrator profile in the isolated project; do not ship default credentials.
-- [ ] Move employee invitation and account deletion to a trusted backend endpoint which verifies the caller's JWT and role. Store privileged service credentials server-side only, never in frontend environment variables.
-- [ ] Replace the demo reset queue with Supabase Auth's verified password recovery flow. Do not retain proposed passwords.
-- [ ] Propagate data-operation failures to the UI rather than saving locally and reporting success.
-- [ ] Run the SQL policy checks plus end-to-end tests with admin, two employees, anonymous user, expired session, and unavailable network/DB. Confirm production and demo cannot share storage, accounts, or databases.
-- [ ] Confirm owner approval, appropriate project settings, backups, and a staged migration/cutover plan before storing any real employee data.
+See Supabase [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [column privileges](https://supabase.com/docs/guides/database/postgres/column-level-security) and [user management](https://supabase.com/docs/guides/auth/managing-user-data).
 
-No database changes or credential changes are part of this branch. This repository remains suitable for demonstration only until the release gate is complete.
+## Validation and remaining release gate
+
+`npm test` runs the exact production SQL and rollback-only smoke SQL in ephemeral PostgreSQL (PGlite) using a minimal synthetic Auth identity shim, plus mock Supabase client tests for configuration, UUID/role checks, read filtering, mutation and failures. `npm run verify:builds` checks both isolated builds and absence of demo login code in the workspace. GitHub CI repeats these checks. A local headless Chromium smoke also verified the actual demo workflow and fail-closed unconfigured workspace, with no attempted external network requests or runtime errors. This is **not** an actual full Supabase Auth, PostgREST or SMTP integration test.
+
+Before a real deployment:
+
+- [ ] Create and verify a distinct throwaway Supabase/Auth instance; run [production-policy-smoke.sql](../supabase/production-policy-smoke.sql) under its database administrator. Ensure fixture transaction rolls back.
+- [ ] Complete actual browser e2e with one admin, two employees, missing profile, anonymous, expired session, network failure and recovery inbox. Verify no demo accounts/data, unauthorized profile/role changes or cross-employee task reads/writes.
+- [ ] Confirm Auth settings, recovery email delivery/redirect restrictions, rate limits, monitoring, backups, credential management, access review, retention and migration/cutover plan before any real records.
+- [ ] Obtain owner approval for deployment and data migration. Nothing here authorizes actions on the existing public service.
+
+Do not market the candidate as production-ready until those release gates pass.
