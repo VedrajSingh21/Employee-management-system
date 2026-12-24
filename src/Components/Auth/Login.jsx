@@ -74,7 +74,7 @@ const Login = () => {
             <>
               <div className="mb-6">
                 <h1 className="text-lg font-semibold text-[#261d1f]">Employee Management System</h1>
-                <p className="text-sm text-[#6b5b5e] mt-1">Sign in to your account</p>
+                <p className="text-sm text-[#6b5b5e] mt-1">Demo only · use synthetic information, never real employee credentials.</p>
               </div>
 
               <div className="grid grid-cols-2 bg-[#f5eff0] border border-[#e6dcde] rounded-lg p-1 mb-6">
@@ -183,7 +183,7 @@ const Login = () => {
               <div className="mb-4">
                 <h1 className="text-lg font-semibold text-[#261d1f]">Reset password</h1>
                 <p className="text-sm text-[#6b5b5e] mt-1">
-                  Submit a request for admin approval.
+                  Demo only. Use a fictional email and password.
                 </p>
               </div>
 

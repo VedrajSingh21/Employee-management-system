@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useTask } from '../../Context/TaskContext';
-import { supabase } from '../../utils/supabaseClient';
 import { storage } from '../../utils/storage';
 
 const CreateTask = () => {
@@ -19,22 +18,7 @@ const CreateTask = () => {
   useEffect(() => {
     const fetchEmployees = async () => {
       const localEmp = storage.getEmployees();
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('id, full_name, email')
-          .eq('role', 'employee')
-          .order('full_name');
-
-        if (error) {
-          setEmployees(localEmp);
-        } else {
-          const seen = new Set(localEmp.map((e) => e.id));
-          setEmployees([...localEmp, ...(data || []).filter((e) => !seen.has(e.id))]);
-        }
-      } catch {
         setEmployees(localEmp);
-      }
     };
     fetchEmployees();
   }, []);

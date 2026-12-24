@@ -1,16 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
-import { AuthProvider } from './Context/AuthContext.jsx'
-import { TaskProvider } from './Context/TaskContext.jsx'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <AuthProvider>
-      <TaskProvider>
-        <App />
-      </TaskProvider>
-    </AuthProvider>
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root'))
+if (import.meta.env.MODE === 'production-workspace') {
+  import('./production/index.jsx').then(({ Workspace }) => {
+    root.render(<StrictMode><Workspace /></StrictMode>)
+  }).catch(() => root.render(<p role="alert">Workspace could not start. Contact your administrator.</p>))
+} else {
+  import('./demo.jsx').then(({ Demo }) => root.render(<StrictMode><Demo /></StrictMode>))
+}

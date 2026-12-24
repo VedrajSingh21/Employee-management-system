@@ -32,3 +32,9 @@ lerna-debug.log*
 *.sw?
 .vercel
 .env*
+
+# Separate workspace build and example file
+dist-workspace/
+!.env.example
+
+.local-browsers/

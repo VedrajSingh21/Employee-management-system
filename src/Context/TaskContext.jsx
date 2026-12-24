@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { supabase } from '../utils/supabaseClient';
 import { storage, generateId } from '../utils/storage';
 import { useAuth } from './AuthContext';
 
@@ -36,23 +35,8 @@ export const TaskProvider = ({ children }) => {
       };
     });
 
-    try {
-      let query = supabase.from('tasks').select('*, profiles(full_name, email)');
-      if (role === 'employee') {
-        query = query.eq('assigned_to_id', user.id);
-      }
-
-      const { data, error } = await query.order('created_at', { ascending: false });
-      if (error) {
-        setTasks(formattedLocalTasks);
-      } else {
-        setTasks([...formattedLocalTasks, ...(data || [])]);
-      }
-    } catch {
-      setTasks(formattedLocalTasks);
-    } finally {
-      setLoading(false);
-    }
+    setTasks(formattedLocalTasks);
+    setLoading(false);
   }, [user, role]);
 
   useEffect(() => {
@@ -74,20 +58,7 @@ export const TaskProvider = ({ children }) => {
       return { data: [newTask], error: null };
     };
 
-    try {
-      const { data, error } = await supabase
-        .from('tasks')
-        .insert([{ ...taskData, created_by: user.id }])
-        .select();
-
-      if (error) {
-        return saveLocalTask();
-      }
-      fetchTasks();
-      return { data, error: null };
-    } catch {
-      return saveLocalTask();
-    }
+    return saveLocalTask();
   };
 
   const updateTaskStatus = async (taskId, newStatus) => {
@@ -101,17 +72,7 @@ export const TaskProvider = ({ children }) => {
       return { data: updated.find((t) => t.id === taskId), error: null };
     }
 
-    const { data, error } = await supabase
-      .from('tasks')
-      .update({ status: newStatus })
-      .eq('id', taskId)
-      .select();
-
-    if (error) {
-      return { error };
-    }
-    fetchTasks();
-    return { data, error: null };
+    return { error: { message: 'Task not found.' } };
   };
 
   return (

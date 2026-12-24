@@ -1,3 +1,5 @@
+-- LEGACY DEMO SCHEMA: not safe for production. The current browser demo needs no database.
+-- Retained for historical reference; do not deploy it. See production-schema.sql.
 -- Run this SQL in your Supabase Dashboard -> SQL Editor
 
 create table if not exists public.profiles (
