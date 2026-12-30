@@ -41,14 +41,16 @@ See Supabase [RLS](https://supabase.com/docs/guides/database/postgres/row-level-
 
 ## Validation and remaining release gate
 
-`npm test` runs the exact production SQL and rollback-only smoke SQL in ephemeral PostgreSQL (PGlite) using a minimal synthetic Auth identity shim, plus mock Supabase client tests for configuration, UUID/role checks, read filtering, mutation and failures. `npm run verify:builds` checks both isolated builds and absence of demo login code in the workspace. GitHub CI repeats these checks. A local headless Chromium smoke also verified the actual demo workflow and fail-closed unconfigured workspace, with no attempted external network requests or runtime errors. This is **not** an actual full Supabase Auth, PostgREST or SMTP integration test.
+`npm test` runs the exact production SQL and rollback-only smoke SQL in ephemeral PostgreSQL (PGlite) using a minimal synthetic Auth identity shim, plus mock Supabase client tests for configuration, UUID/role checks, read filtering, mutation and failures. `npm run verify:builds` checks both isolated builds and absence of demo login code in the workspace. GitHub CI repeats these checks. A local headless Chromium smoke also verified the actual demo workflow and fail-closed unconfigured workspace, with no attempted external network requests or runtime errors. These offline tests and demo smoke are distinct from the actual Supabase Auth/PostgREST/Mailpit gate below.
 
 Before a real deployment:
 
-- [ ] Create and verify a distinct throwaway Supabase/Auth instance; run [production-policy-smoke.sql](../supabase/production-policy-smoke.sql) under its database administrator. Ensure fixture transaction rolls back.
-- [ ] Complete actual browser e2e with one admin, two employees, missing profile, anonymous, expired session, network failure and recovery inbox. Verify no demo accounts/data, unauthorized profile/role changes or cross-employee task reads/writes.
+- [x] Verify the isolated native Supabase integration with synthetic accounts and real Auth/REST/Mailpit (CI evidence below).
+- [ ] Run [production-policy-smoke.sql](../supabase/production-policy-smoke.sql) under its database administrator. Ensure fixture transaction rolls back.
+- [x] Actual local browser e2e with one admin, two employees, missing profile, anonymous and forged token denial, recovery inbox, no role escalation or cross-employee task access.
+- [ ] Verify actual expired-session and prolonged provider/network failure recovery; test dedicated hosted staging Auth and SMTP delivery with authorized test inboxes.
 - [ ] Confirm Auth settings, recovery email delivery/redirect restrictions, rate limits, monitoring, backups, credential management, access review, retention and migration/cutover plan before any real records.
-- [ ] Obtain owner approval for deployment and data migration. Nothing here authorizes actions on the existing public service.
+- [ ] Obtain consent for a limited, dedicated single-organization pilot and owner approval for deployment and data migration. Nothing here authorizes actions on the existing public service.
 
 Do not market the candidate as production-ready until those release gates pass.
 
@@ -69,4 +71,8 @@ python scripts/smoke-workspace.py --cli /path/to/supabase --runtime native
 
 The public pull-request CI also attempts this gate on a standard GitHub-hosted Linux runner; it is deliberately not run on private repositories to avoid consuming private-runner minutes. The native runtime is experimental and requires access to the official artifact hosts. See [native runtime prerequisites](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes) and [testing Auth emails with Mailpit](https://supabase.com/docs/guides/auth/testing-auth-flows). Only the synthetic browser, local API, and local captured recovery link are allowed during assertions. The test requires real password signin, signup denial, anonymous/forged-token denial, missing-profile denial, administrator assignment, cross-employee read/write restriction, role escalation denial, immutable task fields, transition enforcement, browser reload and password recovery via delivered Mailpit message. It does not certify hosted SMTP deliverability, retention, recovery of lost data, production session expiry or multi-organization isolation.
 
-On the current cloud machine, official Supabase CLI 3.8.0 installed, but the fresh native stack failed before database startup because official GitHub release and S3 artifact endpoints could not resolve. No actual Auth/PostgREST/Mailpit integration is certified there. The offline gate-parser tests are not a substitute for this live gate.
+### Recorded real integration evidence
+
+[GitHub Actions run 52701012483](https://github.com/VedrajSingh21/Employee-management-system/actions/runs/52701012483), exact code commit `e18bab6a3eb9c0167141fa8df64af1ac2f6d8f42`, completed both standard and real-local-workspace jobs successfully. Native Postgres/Auth/PostgREST/Mailpit initialized in a disposable stack. Tests passed actual authenticated fixture provisioning/sign-in, manager directory, signup/anonymous/forged/missing-profile denial, manager assignments, cross-assignee/role/title/transition denial, employee acceptance/completion and reload persistence. Mailpit captured the actual local recovery email, the link returned to the permitted browser origin, password change succeeded, the old password was rejected, and the new password worked. No external browser requests or runtime errors were permitted. Only synthetic data was used; this does not validate a hosted database, actual external email delivery, multiple organizations or production operations.
+
+The first native attempt on the cloud computer could not resolve official GitHub/S3 artifact hosts. The above CI run exercised actual services on an authorized standard public runner instead. Offline gate-parser tests alone are not evidence of real Auth or recovery.

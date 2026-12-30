@@ -4,7 +4,7 @@ React 19, Vite 8 and Tailwind CSS task-management demonstration. The public demo
 
 **[Portfolio demo](https://employee-management-system-theta-blue.vercel.app)**
 
-> Use fictional information only. The live demo is not approved for workplace data. This repository's new workspace candidate has not been deployed or validated against a real Supabase instance.
+> Use fictional information only. The live demo is not approved for workplace data. The workspace candidate passed real disposable local Supabase Auth, REST and Mailpit recovery checks in [CI](https://github.com/VedrajSingh21/Employee-management-system/actions/runs/52701012483). It has not been deployed or approved for real workforce records.
 
 ![Employee Management System Overview](docs/images/ems-banner.jpg)
 
@@ -43,7 +43,7 @@ npm test
 npm run verify:builds
 ```
 
-Tests include actual in-process PostgreSQL row-level policies and transition triggers with synthetic identities and a minimal Supabase Auth identity shim; mock Auth/REST adapter tests; and separate bundle checks. An optional headless Chromium smoke (Python Playwright + Chromium, run `python scripts/smoke-browser.py` after building with workspace credentials unset) checks the actual demo login, employee creation, assignment, acceptance/completion, sign-out and blocked unconfigured workspace, without external requests. It is not a full Supabase Auth/PostgREST test. No hosted database, email or deployment access is needed for these checks. The separate [real-stack integration gate](docs/production-readiness.md#reproducible-real-stack-gate-separate-synthetic-only) can exercise actual local Supabase Auth, PostgREST and Mailpit recovery once native/Docker service artifacts are available.
+Tests include actual in-process PostgreSQL row-level policies and transition triggers with synthetic identities and a minimal Supabase Auth identity shim; mock Auth/REST adapter tests; and separate bundle checks. An optional headless Chromium smoke (Python Playwright + Chromium, run `python scripts/smoke-browser.py` after building with workspace credentials unset) checks the actual demo login, employee creation, assignment, acceptance/completion, sign-out and blocked unconfigured workspace, without external requests. The demo smoke is not a full Supabase Auth/PostgREST test; the separate real-stack gate is required. No hosted database, email or deployment access is needed for these checks. The separate [real-stack integration gate](docs/production-readiness.md#reproducible-real-stack-gate-separate-synthetic-only) can exercise actual local Supabase Auth, PostgREST and Mailpit recovery once native/Docker service artifacts are available.
 
 ## Scripts
 
