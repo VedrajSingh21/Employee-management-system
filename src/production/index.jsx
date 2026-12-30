@@ -107,7 +107,7 @@ export function Workspace() {
   function mutateStatus(task, next) {
     perform(async()=>{await changeStatus(client,profile,task,next);await refresh(profile);setMessage('Task updated.')})
   }
-  if (!client) return <main className="p-8" role="alert">Workspace configuration is missing or invalid. Contact your administrator. Demo mode is not available in this build.</main>
+  if (!client) return <main className="p-8" role="alert">Workspace configuration is missing or invalid. Ask the workspace operator to configure a verified workspace. Demo mode is not available in this build.</main>
   if (loading) return <main className="p-8">Verifying workspace access…</main>
   return <main className="min-h-screen bg-[#f8f5f5] text-[#261d1f] px-4 py-8">
     <div className="max-w-4xl mx-auto space-y-4">
@@ -116,12 +116,13 @@ export function Workspace() {
       {message && <p role="status">{message}</p>}
       {recovery ? <form className={box} onSubmit={updatePassword}>
         <h2>Choose a new password</h2>
-        <label>New password<input className={input} type="password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)} /></label>
+        <label>New password<input className={input} type="password" autoComplete="new-password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)} /></label>
         <button className={button} disabled={busy}>Update password</button>
       </form> : !profile ? <form className={box} onSubmit={login}>
         <h2>Sign in with your provisioned workspace account</h2>
         <label>Email<input className={input} type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} /></label>
         <label>Password<input className={input} type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} /></label>
+        <p className="text-sm text-[#6b5b5e]">New team member? Ask your organization's workspace administrator for an invitation. Self-registration is not enabled.</p>
         <button className={button} disabled={busy}>Sign in</button>
         <button type="button" className="underline ml-4" disabled={busy || !email} onClick={reset}>Request recovery email</button>
       </form> : <>
@@ -135,7 +136,8 @@ export function Workspace() {
           {['title','description','category','deadline'].map(field=><label key={field}>{field}<input className={input} type={field==='deadline'?'date':'text'} required={['title','description'].includes(field)} value={form[field]} onChange={e=>setForm({...form,[field]:e.target.value})}/></label>)}
           <label>Priority<select className={input} value={form.priority_level} onChange={e=>setForm({...form,priority_level:e.target.value})}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></label>
           <label>Employee<select className={input} required value={form.assigned_to_id} onChange={e=>setForm({...form,assigned_to_id:e.target.value})}><option value="">Select employee</option>{data.employees.map(x=><option value={x.id} key={x.id}>{x.full_name}</option>)}</select></label>
-          <button className={button} disabled={busy}>Assign task</button>
+          {!data.employees.length && <p role="status" className="text-sm text-[#6b5b5e]">No employee accounts are available. Ask the workspace operator to provision an employee, then refresh.</p>}
+          <button className={button} disabled={busy || !data.employees.length}>Assign task</button>
         </form>}
         <TaskList data={data} profile={profile} busy={busy} onStatus={mutateStatus}/>
       </>}
@@ -145,7 +147,7 @@ export function Workspace() {
 
 function TaskList({ data, profile, busy, onStatus }) {
   return <section className={box}><h2 className="font-semibold">Tasks</h2>
-          {!data.tasks.length && <p>No assigned tasks.</p>}
+          {!data.tasks.length && <p>{profile.role === 'admin' ? 'No assigned tasks yet. Assign a task once an employee is available.' : 'No assigned tasks yet. Your assigned work will appear here after your manager creates it.'}</p>}
           {data.tasks.map(task=><article key={task.id} className="border rounded p-4 space-y-2">
             <h3 className="font-semibold">{task.title}</h3><p>{task.description}</p><p>Status: {task.status} · {task.priority_level}</p>
             {profile.role==='admin' && <p>Assignee: {data.employees.find(e=>e.id===task.assigned_to_id)?.full_name || 'Unavailable'}</p>}

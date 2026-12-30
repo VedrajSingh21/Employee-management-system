@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Select the Admin tab and use the publicly documented **synthetic demo** credentials: email `admin@123`, password `EMS`. Add a fictional employee, assign a task and sign out. Sign in as that employee to accept and complete the task. The demo's simulated reset queue and state stay in browser storage; do not enter real credentials or employee information. The default build makes no Supabase calls. Clear browser site data to reset the demo.
+Choose **Explore manager demo** for guided entry, then **Set up a demo employee** (sample fictional details are available). You can also select the Admin tab and use the publicly documented **synthetic demo** credentials: email `admin@123`, password `EMS`. Add a fictional employee, assign a task and sign out. Sign in as that employee to accept and complete the task. The demo's simulated reset queue and state stay in browser storage; do not enter real credentials or employee information. The default build makes no Supabase calls. Clear browser site data to reset the demo.
 
 ![Admin to Employee Task Workflow](docs/images/ems-workflow.jpg)
 

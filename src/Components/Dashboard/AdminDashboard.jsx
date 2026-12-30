@@ -43,15 +43,15 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#f8f5f5] text-[#261d1f] overflow-hidden">
+    <div className="flex flex-col md:flex-row min-h-[calc(100dvh-2rem)] md:h-[calc(100dvh-2rem)] w-full bg-[#f8f5f5] text-[#261d1f] overflow-hidden">
       <Sidebar navItems={navItems} activeTab={activeTab} onSelectTab={handleSelectTab} />
 
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      <div className="flex-1 min-w-0 flex flex-col md:h-full overflow-hidden">
         <Header />
 
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
           <div className="max-w-5xl mx-auto">
-            {activeTab === 'createTask' && <CreateTask />}
+            {activeTab === 'createTask' && <CreateTask onAddEmployee={() => handleSelectTab('addEmployee')} />}
             {activeTab === 'addEmployee' && <CreateEmployee />}
             {activeTab === 'currentEmployees' && <CurrentEmployees />}
             {activeTab === 'allTasks' && <AllTask />}
