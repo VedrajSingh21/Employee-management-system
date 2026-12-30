@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../utils/supabaseClient';
 import { storage } from '../../utils/storage';
 import { useAuth } from '../../Context/AuthContext';
 import { Trash2 } from 'lucide-react';
@@ -15,24 +14,8 @@ const CurrentEmployees = () => {
     setErrorMsg('');
     const localEmp = storage.getEmployees();
 
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('role', 'employee')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        setEmployees(localEmp);
-      } else {
-        const seen = new Set(localEmp.map((e) => e.id));
-        setEmployees([...localEmp, ...(data || []).filter((e) => !seen.has(e.id))]);
-      }
-    } catch {
-      setEmployees(localEmp);
-    } finally {
-      setLoading(false);
-    }
+    setEmployees(localEmp);
+    setLoading(false);
   }, []);
 
   useEffect(() => {

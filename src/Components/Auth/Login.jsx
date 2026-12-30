@@ -29,17 +29,29 @@ const Login = () => {
     setMessage('');
     setLoading(true);
 
-    if (rememberMe) {
-      storage.setRememberedEmail(email.trim());
-    } else {
-      storage.clearRememberedEmail();
+    try {
+      if (rememberMe) storage.setRememberedEmail(email.trim());
+      else storage.clearRememberedEmail();
+      const { error: loginError } = await login(email, password, activeRole);
+      if (loginError) setError(loginError.message);
+    } catch {
+      setError('The browser could not save this demo session. Check site storage and try again.');
+    } finally {
+      setLoading(false);
     }
+  };
 
-    const { error: loginError } = await login(email, password, activeRole);
-    if (loginError) {
-      setError(loginError.message);
+  const enterDemo = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const { error: demoError } = await login('admin@123', 'EMS', 'admin');
+      if (demoError) setError(demoError.message);
+    } catch {
+      setError('The browser could not save this demo session. Check site storage and try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const submitResetRequestHandler = async (e) => {
@@ -74,14 +86,22 @@ const Login = () => {
             <>
               <div className="mb-6">
                 <h1 className="text-lg font-semibold text-[#261d1f]">Employee Management System</h1>
-                <p className="text-sm text-[#6b5b5e] mt-1">Sign in to your account</p>
+                <p className="text-sm text-[#6b5b5e] mt-1">Demo only · use synthetic information, never real employee credentials.</p>
               </div>
 
+              <div className="mb-6 rounded-lg border border-[#e6dcde] bg-[#f8f5f5] p-4">
+                <h2 className="text-sm font-semibold">New here? Start with the manager demo.</h2>
+                <p className="mt-1 text-xs text-[#6b5b5e]">Create a fictional employee, assign a task, then sign in as that employee to accept and complete it. No account registration, network connection or real password is needed.</p>
+                <button type="button" disabled={loading} onClick={enterDemo} className="mt-3 w-full rounded-lg bg-[#7a1c24] py-2.5 text-sm font-medium text-white disabled:opacity-50">Explore manager demo</button>
+              </div>
+              <p className="mb-2 text-xs font-medium text-[#4a3d40]">Returning to a fictional demo account?</p>
               <div className="grid grid-cols-2 bg-[#f5eff0] border border-[#e6dcde] rounded-lg p-1 mb-6">
                 <button
                   type="button"
+                  aria-pressed={activeRole === 'employee'}
                   onClick={() => {
                     setActiveRole('employee');
+                    setPassword('');
                     setError('');
                     setMessage('');
                   }}
@@ -95,8 +115,10 @@ const Login = () => {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={activeRole === 'admin'}
                   onClick={() => {
                     setActiveRole('admin');
+                    setPassword('');
                     setError('');
                     setMessage('');
                   }}
@@ -111,21 +133,23 @@ const Login = () => {
               </div>
 
               {error && (
-                <div className="mb-4 px-3 py-2.5 text-sm rounded-lg bg-rose-50 border border-rose-200 text-rose-800">
+                <div role="alert" className="mb-4 px-3 py-2.5 text-sm rounded-lg bg-rose-50 border border-rose-200 text-rose-800">
                   {error}
                 </div>
               )}
               {message && (
-                <div className="mb-4 px-3 py-2.5 text-sm rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
+                <div role="status" className="mb-4 px-3 py-2.5 text-sm rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
                   {message}
                 </div>
               )}
 
               <form onSubmit={submitHandler} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Email</label>
+                  <label className="block text-xs font-medium text-[#4a3d40] mb-1.5" htmlFor="demo-email">Demo email</label>
                   <input
                     required
+                    id="demo-email"
+                    autoComplete="off"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] placeholder:text-[#9c8c90]"
@@ -136,9 +160,11 @@ const Login = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#4a3d40] mb-1.5">Password</label>
+                  <label className="block text-xs font-medium text-[#4a3d40] mb-1.5" htmlFor="demo-password">Demo password</label>
                   <input
                     required
+                    id="demo-password"
+                    autoComplete="off"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full bg-white border border-[#d9cccf] text-[#261d1f] px-3 py-2 text-sm rounded-lg outline-none focus:border-[#7a1c24] placeholder:text-[#9c8c90]"
@@ -183,7 +209,7 @@ const Login = () => {
               <div className="mb-4">
                 <h1 className="text-lg font-semibold text-[#261d1f]">Reset password</h1>
                 <p className="text-sm text-[#6b5b5e] mt-1">
-                  Submit a request for admin approval.
+                  Demo only. Use a fictional email and password.
                 </p>
               </div>
 

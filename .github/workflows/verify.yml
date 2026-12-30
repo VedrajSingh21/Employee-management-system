@@ -1,0 +1,43 @@
+name: EMS verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run verify:builds
+      - run: python -m unittest discover -s scripts -p test_workspace_gate.py
+  real-local-workspace:
+    # Public standard GitHub-hosted runners are free. Never launch a hosted
+    # Supabase project or consume private repository minutes for this gate.
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned official local-stack CLI
+        run: npm install --prefix "$RUNNER_TEMP/ems-cli" --no-audit --no-fund supabase@3.8.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Real local Auth, REST, browser and SMTP gate
+        run: python scripts/smoke-workspace.py --cli "$RUNNER_TEMP/ems-cli/node_modules/.bin/supabase" --runtime native

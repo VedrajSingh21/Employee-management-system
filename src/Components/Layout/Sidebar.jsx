@@ -2,19 +2,20 @@ import React from 'react';
 
 const Sidebar = ({ navItems, activeTab, onSelectTab }) => {
   return (
-    <aside className="w-56 bg-[#6e1720] text-white flex flex-col h-full shrink-0">
-      <div className="h-14 px-5 border-b border-white/15 flex items-center">
+    <aside className="w-full md:w-56 bg-[#6e1720] text-white flex flex-col md:h-full shrink-0">
+      <div className="h-10 md:h-14 px-5 border-b border-white/15 flex items-center">
         <span className="text-sm font-semibold tracking-tight text-white">
           EMS Workspace
         </span>
       </div>
 
-      <nav className="flex-1 py-4 px-3 flex flex-col gap-1">
+      <nav aria-label="Manager tools" className="flex-1 py-2 md:py-4 px-3 grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-col gap-1">
         {navItems.map((item) => {
           const isActive = activeTab === item.id;
           return (
             <button
               key={item.id}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => onSelectTab(item.id)}
               className={`flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors text-left cursor-pointer ${
                 isActive

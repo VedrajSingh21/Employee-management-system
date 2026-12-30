@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useTask } from '../../Context/TaskContext';
-import { supabase } from '../../utils/supabaseClient';
 import { storage } from '../../utils/storage';
 
-const CreateTask = () => {
+const CreateTask = ({ onAddEmployee }) => {
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDescription, setTaskDescription] = useState('');
   const [taskDate, setTaskDate] = useState('');
@@ -19,22 +18,7 @@ const CreateTask = () => {
   useEffect(() => {
     const fetchEmployees = async () => {
       const localEmp = storage.getEmployees();
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('id, full_name, email')
-          .eq('role', 'employee')
-          .order('full_name');
-
-        if (error) {
-          setEmployees(localEmp);
-        } else {
-          const seen = new Set(localEmp.map((e) => e.id));
-          setEmployees([...localEmp, ...(data || []).filter((e) => !seen.has(e.id))]);
-        }
-      } catch {
         setEmployees(localEmp);
-      }
     };
     fetchEmployees();
   }, []);
@@ -85,6 +69,7 @@ const CreateTask = () => {
 
       {status.text && (
         <div
+          role={status.type === 'error' ? 'alert' : 'status'}
           className={`mb-5 px-3.5 py-2.5 text-sm rounded-lg border ${
             status.type === 'error'
               ? 'bg-rose-50 text-rose-800 border-rose-200'
@@ -95,6 +80,10 @@ const CreateTask = () => {
         </div>
       )}
 
+      {!employees.length && <div className="mb-5 rounded-lg border border-[#e6dcde] bg-[#f8f5f5] p-4">
+        <p className="text-sm text-[#4a3d40]">Add a fictional employee before assigning your first task.</p>
+        <button type="button" onClick={onAddEmployee} className="mt-2 text-sm font-semibold underline text-[#7a1c24]">Set up a demo employee</button>
+      </div>}
       <form onSubmit={submitHandler} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
@@ -183,7 +172,7 @@ const CreateTask = () => {
 
           <div className="mt-4 flex justify-end">
             <button
-              disabled={loading}
+              disabled={loading || !employees.length}
               className="bg-[#7a1c24] hover:bg-[#5c141a] text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Creating...' : 'Create Task'}
