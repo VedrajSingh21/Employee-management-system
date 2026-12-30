@@ -19,7 +19,10 @@ class PreflightTests(unittest.TestCase):
 
     def test_status_strict_credentials(self):
         valid = 'API_URL="http://127.0.0.1:54321"\nMAILPIT_URL="http://127.0.0.1:54324"\nANON_KEY="anon.synthetic"\nSERVICE_ROLE_KEY="service.synthetic"'
-        self.assertEqual(gate.parse_status(valid), ("http://127.0.0.1:54321", "http://127.0.0.1:54324", "anon.synthetic", "service.synthetic"))
+        expected = ("http://127.0.0.1:54321", "http://127.0.0.1:54324", "anon.synthetic", "service.synthetic")
+        self.assertEqual(gate.parse_status(valid), expected)
+        self.assertEqual(gate.parse_status(valid + '\nUNUSED_VAR='), expected)
+        self.assertEqual(gate.parse_status(valid.replace('API_URL=', 'export API_URL=')), expected)
         for invalid in (valid.replace("127.0.0.1", "example.net"), valid.replace("service.synthetic", "anon.synthetic"),
                         valid.replace("anon.synthetic", "sb_secret_synthetic"), valid + '\nAPI_URL="http://localhost:9999"'):
             with self.assertRaises(gate.GateError):

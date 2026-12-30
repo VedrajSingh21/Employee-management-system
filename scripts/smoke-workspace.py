@@ -44,11 +44,14 @@ def local_origin(value):
 def parse_status(text):
     """Parse connection variables, without evaluating shell syntax or printing secrets."""
     result = {}
+    names = {"API_URL", "MAILPIT_URL", "INBUCKET_URL", "ANON_KEY", "PUBLISHABLE_KEY", "SERVICE_ROLE_KEY", "SECRET_KEY"}
     for line in text.splitlines():
-        match = re.fullmatch(r"([A-Z_]+)=(.*)", line.strip())
+        match = re.fullmatch(r"(?:export )?([A-Z_]+)=(.*)", line.strip())
         if not match:
             continue
         name, value = match.groups()
+        if name not in names:
+            continue
         values = shlex.split(value, posix=True)
         if len(values) != 1 or name in result:
             raise GateError("Unexpected or duplicate CLI status variable")
@@ -198,6 +201,7 @@ def verify_browser(ui, api, mail, anon, ids, password):
     if status not in (401, 403):
         raise GateError("Forged token was not denied")
 
+    print("Gate: Auth tokens and anonymous/forged-token/signup denial validated", flush=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("EMS_TEST_CHROMIUM"),
                                              headless=True, args=["--no-sandbox"])
@@ -232,6 +236,7 @@ def verify_browser(ui, api, mail, anon, ids, password):
             page.get_by_role("button", name="Assign task").click()
             expect(page.get_by_text(f"Test assignment {i}", exact=True)).to_be_visible()
 
+        print("Gate: manager browser assignment validated", flush=True)
         rows = checked(*request(api, "/rest/v1/tasks?select=id,assigned_to_id", key=anon, token=users[0]), "Admin task read")
         task_ids = {row["assigned_to_id"]: row["id"] for row in rows}
         if set(task_ids) != set(ids[1:3]):
@@ -252,6 +257,7 @@ def verify_browser(ui, api, mail, anon, ids, password):
         if employee_patch("/rest/v1/tasks?id=eq." + task_ids[ids[1]], {"status": "completed"})[0] != 400:
             raise GateError("Invalid workflow transition not denied")
 
+        print("Gate: independent REST isolation and transition denial validated", flush=True)
         page.get_by_role("button", name="Sign out").click()
         login(TEST_EMAILS[1], password)
         expect(page.get_by_text("Fixture Employee 1 · employee", exact=True)).to_be_visible()
@@ -269,6 +275,7 @@ def verify_browser(ui, api, mail, anon, ids, password):
         expect(page.get_by_role("alert")).to_contain_text("Unable to verify workspace access")
         expect(page.get_by_text("Test assignment 1", exact=True)).to_have_count(0)
 
+        print("Gate: assignee completion, reload and missing-profile denial validated", flush=True)
         # Clear the unprovisioned Auth session using the UI, then use the
         # same browser context for both PKCE request and captured email link.
         page.get_by_role("button", name="Clear existing session").click()
@@ -276,7 +283,9 @@ def verify_browser(ui, api, mail, anon, ids, password):
         page.get_by_label("Email", exact=True).fill(TEST_EMAILS[1])
         page.get_by_role("button", name="Request recovery email").click()
         expect(page.get_by_role("status")).to_contain_text("check its email")
-        page.goto(wait_for_mail(mail, api, ui, TEST_EMAILS[1]))
+        recovery = wait_for_mail(mail, api, ui, TEST_EMAILS[1])
+        print("Gate: local Mailpit captured recovery email and validated redirect", flush=True)
+        page.goto(recovery)
         expect(page.get_by_text("Choose a new password", exact=True)).to_be_visible()
         new_password = secrets.token_urlsafe(24)
         page.get_by_label("New password", exact=True).fill(new_password)
@@ -342,12 +351,15 @@ def run_gate(cli, runtime):
                 if "Unable to prepare" in combined or "Unable to download" in combined:
                     raise GateError("Official local runtime artifacts unavailable (download/preparation failed)")
                 raise GateError("Fresh local Supabase stack could not start")
+            print("Preflight: local stack started", flush=True)
             result = command(["stack", "status", "--env", "--output-format", "text"], 45)
             if result.returncode:
                 raise GateError("Local stack status unavailable")
             api, mail, anon, service = parse_status(result.stdout)
+            print("Preflight: loopback origins and distinct key types validated", flush=True)
             password = secrets.token_urlsafe(24)
             ids = provision(api, service, password)
+            print("Preflight: synthetic accounts and profiles provisioned", flush=True)
             # Pass only local public key and API URL to the frontend build.
             build_env = {k: v for k,v in env.items() if not k.startswith("SUPABASE_")}
             build_env.update(VITE_SUPABASE_URL=api, VITE_SUPABASE_ANON_KEY=anon)
@@ -355,6 +367,7 @@ def run_gate(cli, runtime):
                                    cwd=ROOT, env=build_env, capture_output=True, timeout=120)
             if build.returncode:
                 raise GateError("Workspace frontend build failed")
+            print("Preflight: configured workspace frontend built", flush=True)
             verify_browser(ui, api, mail, anon, ids, password)
             print("PASS: real local Auth, REST policies, browser task flow and Mailpit recovery", flush=True)
         finally:
@@ -377,9 +390,14 @@ def main():
         run_gate(str(Path(args.cli).resolve()), args.runtime)
     except GateError as error:
         parser.exit(1, f"BLOCKED/FAILED: {error}\n")
-    except Exception:
-        # Never dump provider payloads, auth tokens or email links into logs.
-        parser.exit(1, "BLOCKED/FAILED: local integration assertion or service error; no pass claimed\n")
+    except Exception as error:
+        # Exception messages can include payloads, tokens or recovery URLs.
+        # Report only exception class and source line, never dynamic data.
+        import traceback
+        frames = traceback.extract_tb(error.__traceback__)
+        own = [frame for frame in frames if Path(frame.filename).resolve() == Path(__file__).resolve()]
+        location = " > ".join(f"{frame.name}:{frame.lineno}" for frame in own[-3:])
+        parser.exit(1, f"BLOCKED/FAILED: {type(error).__name__} at {location}; no pass claimed\n")
 
 
 if __name__ == "__main__":
