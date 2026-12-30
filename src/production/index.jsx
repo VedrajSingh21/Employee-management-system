@@ -136,8 +136,8 @@ export function Workspace() {
           <h2 className="font-semibold">Assign a task</h2>
           <p>Employee accounts and roles are provisioned by the trusted project operator, never this browser.</p>
           {['title','description','category','deadline'].map(field=><label key={field}>{field}<input className={input} type={field==='deadline'?'date':'text'} required={['title','description'].includes(field)} value={form[field]} onChange={e=>setForm({...form,[field]:e.target.value})}/></label>)}
-          <label>Priority<select className={input} value={form.priority_level} onChange={e=>setForm({...form,priority_level:e.target.value})}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></label>
-          <label>Employee<select className={input} required value={form.assigned_to_id} onChange={e=>setForm({...form,assigned_to_id:e.target.value})}><option value="">Select employee</option>{data.employees.map(x=><option value={x.id} key={x.id}>{x.full_name}</option>)}</select></label>
+          <div><label htmlFor="workspace-priority">Priority</label><select id="workspace-priority" className={input} value={form.priority_level} onChange={e=>setForm({...form,priority_level:e.target.value})}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></div>
+          <div><label htmlFor="workspace-employee">Employee</label><select id="workspace-employee" className={input} required value={form.assigned_to_id} onChange={e=>setForm({...form,assigned_to_id:e.target.value})}><option value="">Select employee</option>{data.employees.map(x=><option value={x.id} key={x.id}>{x.full_name}</option>)}</select></div>
           {!data.employees.length && <p role="status" className="text-sm text-[#6b5b5e]">No employee accounts are available. Ask the workspace operator to provision an employee, then refresh.</p>}
           <button className={button} disabled={busy || !data.employees.length}>Assign task</button>
         </form>}

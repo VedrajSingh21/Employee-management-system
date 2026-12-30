@@ -201,7 +201,11 @@ def verify_browser(ui, api, mail, anon, ids, password):
     if status not in (401, 403):
         raise GateError("Forged token was not denied")
 
-    print("Gate: Auth tokens and anonymous/forged-token/signup denial validated", flush=True)
+    directory = checked(*request(api, "/rest/v1/profiles?select=id&role=eq.employee", key=anon, token=users[0]),
+                        "Admin employee directory")
+    if {row["id"] for row in directory} != set(ids[1:3]):
+        raise GateError("Authorized manager did not receive exactly the two fixture employees")
+    print("Gate: Auth tokens, directory and anonymous/forged-token/signup denial validated", flush=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("EMS_TEST_CHROMIUM"),
                                              headless=True, args=["--no-sandbox"])
@@ -232,7 +236,10 @@ def verify_browser(ui, api, mail, anon, ids, password):
         for i in (1, 2):
             page.get_by_label("title", exact=True).fill(f"Test assignment {i}")
             page.get_by_label("description", exact=True).fill("Synthetic only")
-            page.get_by_label("Employee", exact=True).select_option(ids[i])
+            employee_select = page.get_by_role("combobox", name="Employee", exact=True)
+            expect(employee_select).to_be_visible()
+            expect(employee_select.get_by_role("option")).to_have_count(3)
+            employee_select.select_option(ids[i])
             page.get_by_role("button", name="Assign task").click()
             expect(page.get_by_text(f"Test assignment {i}", exact=True)).to_be_visible()
 
