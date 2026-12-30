@@ -1,4 +1,6 @@
--- Candidate production schema for a NEW, isolated Supabase project.
+-- Candidate production schema for ONE organization per NEW isolated Supabase project.
+-- There is no cross-organization isolation in this schema: every admin may see all rows.
+-- Never provision another organization in the same database; multi-tenant hosting is not supported.
 -- Not a migration: existing demo tables cause this transaction to abort.
 -- See docs/production-readiness.md before applying. Never use real data
 -- until real Supabase Auth and end-to-end authorization tests pass.

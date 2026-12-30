@@ -2,6 +2,10 @@
 
 The portfolio deployment is a synthetic demo only. The default repository build is browser-local: no remote database, no provider credentials, no Supabase fallback. Never enter real employee records or passwords. The historical `supabase/schema.sql` is **not safe** and is not needed by the demo. No live deployment or database was changed by this branch.
 
+## Organization boundary (single organization only)
+
+This candidate supports **exactly one organization per dedicated database and workspace deployment**. The schema has no organization/tenant column: an administrator can read all profiles and tasks. Employee isolation is by authenticated assignee, not by tenant. Never provision an unrelated organization as another admin/employee in the same database. A separate organization needs its own isolated Supabase project and frontend deployment. Multi-organization SaaS requires a different schema and cross-tenant authorization tests; it is not supported by this candidate.
+
 ## Isolated candidate setup (trusted operator)
 
 1. Create a **separate disposable local/test Supabase instance** with no real data. Never reuse the demo or a populated project. Apply [production-schema.sql](../supabase/production-schema.sql) as the database operator. Its transaction fails if matching tables already exist; it is not a migration.
@@ -47,3 +51,22 @@ Before a real deployment:
 - [ ] Obtain owner approval for deployment and data migration. Nothing here authorizes actions on the existing public service.
 
 Do not market the candidate as production-ready until those release gates pass.
+
+## Reproducible real-stack gate (separate, synthetic only)
+
+The executable runner `scripts/smoke-workspace.py` creates its own temporary Supabase project and private CLI home. It never accepts a remote URL, a linked project, existing credentials, real user inputs or external SMTP. It copies the actual candidate schema into a fresh migration, starts only Postgres/Auth/PostgREST/Mailpit, checks that users and records are empty before provisioning fictional accounts, builds the workspace with the **local public key only**, runs browser and direct REST assertions, and destroys only its own disposable local stack. A nonzero result means blocked or failed, never a pass.
+
+Install the official CLI 3.8.0 and Python Playwright with its Chromium binary on a test machine. Run this command from the repository root (use an explicit CLI executable if it is not on PATH):
+
+```sh
+npm ci
+python -m pip install playwright
+python -m playwright install chromium
+python -m unittest discover -s scripts -p 'test_workspace_gate.py'
+python scripts/smoke-workspace.py --cli /path/to/supabase --runtime native
+# A machine with Docker may use --runtime docker instead.
+```
+
+The public pull-request CI also attempts this gate on a standard GitHub-hosted Linux runner; it is deliberately not run on private repositories to avoid consuming private-runner minutes. The native runtime is experimental and requires access to the official artifact hosts. See [native runtime prerequisites](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes) and [testing Auth emails with Mailpit](https://supabase.com/docs/guides/auth/testing-auth-flows). Only the synthetic browser, local API, and local captured recovery link are allowed during assertions. The test requires real password signin, signup denial, anonymous/forged-token denial, missing-profile denial, administrator assignment, cross-employee read/write restriction, role escalation denial, immutable task fields, transition enforcement, browser reload and password recovery via delivered Mailpit message. It does not certify hosted SMTP deliverability, retention, recovery of lost data, production session expiry or multi-organization isolation.
+
+On the current cloud machine, official Supabase CLI 3.8.0 installed, but the fresh native stack failed before database startup because official GitHub release and S3 artifact endpoints could not resolve. No actual Auth/PostgREST/Mailpit integration is certified there. The offline gate-parser tests are not a substitute for this live gate.

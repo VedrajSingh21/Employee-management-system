@@ -112,6 +112,7 @@ export function Workspace() {
   return <main className="min-h-screen bg-[#f8f5f5] text-[#261d1f] px-4 py-8">
     <div className="max-w-4xl mx-auto space-y-4">
       <h1 className="text-2xl font-bold">Employee Management Workspace</h1>
+      <p className="text-sm text-[#6b5b5e]">Dedicated to one organization. Workspace access is provisioned by your administrator.</p>
       {error && <p role="alert" className="text-rose-800">{error}</p>}
       {message && <p role="status">{message}</p>}
       {recovery ? <form className={box} onSubmit={updatePassword}>
@@ -125,6 +126,7 @@ export function Workspace() {
         <p className="text-sm text-[#6b5b5e]">New team member? Ask your organization's workspace administrator for an invitation. Self-registration is not enabled.</p>
         <button className={button} disabled={busy}>Sign in</button>
         <button type="button" className="underline ml-4" disabled={busy || !email} onClick={reset}>Request recovery email</button>
+        <button type="button" className="block underline text-sm" disabled={busy} onClick={()=>perform(signOut)}>Clear existing session</button>
       </form> : <>
         <div className={box}><p>{profile.full_name} · {profile.role}</p>
           <button className={button} disabled={busy} onClick={()=>perform(signOut)}>Sign out</button>

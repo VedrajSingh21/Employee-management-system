@@ -25,7 +25,7 @@ Choose **Explore manager demo** for guided entry, then **Set up a demo employee*
 
 ## Separate workspace candidate
 
-The workspace is an explicit, separate build, not a runtime switch. It loads only Supabase-authenticated, verified profiles, enables admin task assignment and employee-owned status changes, and uses verified Auth recovery rather than storing proposed passwords. Employee account provisioning/removal is a trusted operator action. No browser-side service keys, demo-login fallback, or local task storage are available in the workspace bundle.
+The workspace is an explicit, separate build for one organization per dedicated database and deployment, not a runtime switch or multi-tenant SaaS. It loads only Supabase-authenticated, verified profiles, enables admin task assignment and employee-owned status changes, and uses verified Auth recovery rather than storing proposed passwords. Employee account provisioning/removal is a trusted operator action. No browser-side service keys, demo-login fallback, or local task storage are available in the workspace bundle.
 
 Read the [release gate and isolated setup](docs/production-readiness.md) before configuring anything. **Do not connect this build to the public demo database or real records.**
 
@@ -43,7 +43,7 @@ npm test
 npm run verify:builds
 ```
 
-Tests include actual in-process PostgreSQL row-level policies and transition triggers with synthetic identities and a minimal Supabase Auth identity shim; mock Auth/REST adapter tests; and separate bundle checks. An optional headless Chromium smoke (Python Playwright + Chromium, run `python scripts/smoke-browser.py` after building with workspace credentials unset) checks the actual demo login, employee creation, assignment, acceptance/completion, sign-out and blocked unconfigured workspace, without external requests. It is not a full Supabase Auth/PostgREST test. No hosted database, email or deployment access is needed for these checks.
+Tests include actual in-process PostgreSQL row-level policies and transition triggers with synthetic identities and a minimal Supabase Auth identity shim; mock Auth/REST adapter tests; and separate bundle checks. An optional headless Chromium smoke (Python Playwright + Chromium, run `python scripts/smoke-browser.py` after building with workspace credentials unset) checks the actual demo login, employee creation, assignment, acceptance/completion, sign-out and blocked unconfigured workspace, without external requests. It is not a full Supabase Auth/PostgREST test. No hosted database, email or deployment access is needed for these checks. The separate [real-stack integration gate](docs/production-readiness.md#reproducible-real-stack-gate-separate-synthetic-only) can exercise actual local Supabase Auth, PostgREST and Mailpit recovery once native/Docker service artifacts are available.
 
 ## Scripts
 

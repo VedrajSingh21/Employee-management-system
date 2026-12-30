@@ -38,3 +38,6 @@ dist-workspace/
 !.env.example
 
 .local-browsers/
+
+# Python harness local bytecode
+__pycache__/
